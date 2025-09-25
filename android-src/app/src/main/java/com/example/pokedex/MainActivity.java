@@ -14,12 +14,17 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.ArrayList;
 
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -37,12 +42,13 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        httpRequest(70);
-
-
         rcvPokemons = findViewById(R.id.rcv_pokemon);
         atualizaRV();
+
+        System.out.println("a");
+        httpRequest(70);
     }
+
     public void httpRequest(int intId){
         new Thread(new Runnable() {
             @Override
@@ -64,6 +70,12 @@ public class MainActivity extends AppCompatActivity {
                         }
                         reader.close();
                         System.out.println("Corpo da resposta: " + response.toString());
+
+                        JSONObject jsonObject = new JSONObject(response.toString());
+
+                        PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
+                        System.out.println(pokemon);
+                        arrayPokemons.add(pokemon);
                     }
                     else {
                         System.out.println("Falha na requisição. Código de erro: " + statusCode);
@@ -118,6 +130,35 @@ public class MainActivity extends AppCompatActivity {
         }
 
          */
+    }
+
+    public PokemonEntry getPokemonEntryFromJson(JSONObject response) {
+        try {
+            ArrayList<String> pokemonTipos = new ArrayList();
+
+            JSONObject tipos = response.getJSONObject("types");
+            JSONObject stats = response.getJSONObject("stats");
+            JSONObject abilities = response.getJSONObject("abilities");
+            for (int i = 0; i < tipos.length(); i++) {
+                pokemonTipos.add((String) ((JSONObject) ((JSONObject) tipos.get(String.valueOf(i))).get("type")).get("name"));
+            }
+
+            return new PokemonEntry(
+                    response.getInt("id"),
+                    response.getString("name"),
+                    pokemonTipos,
+                    stats.getJSONObject("0").getInt("base_stat"),
+                    stats.getJSONObject("1").getInt("base_stat"),
+                    stats.getJSONObject("2").getInt("base_stat"),
+                    stats.getJSONObject("3").getInt("base_stat"),
+                    stats.getJSONObject("4").getInt("base_stat"),
+                    stats.getJSONObject("5").getInt("base_stat"),
+                    "NOT IMPLEMENTED",
+                    response.getJSONObject("sprites").getString("front_default")
+            );
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private class AdapterPokemons extends

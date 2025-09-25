@@ -5,7 +5,7 @@ import java.util.List;
 public class PokemonEntry {
     int id;
     String nome;
-    List<PokemonTipos> tipos;
+    List<String> tipos;
 
     int ps;
     int ataque;
@@ -17,7 +17,7 @@ public class PokemonEntry {
     String habilidade;
     String imgUrl;
 
-    public PokemonEntry(int id, String nome, List<PokemonTipos> tipos, int ps, int ataque, int defesa, int ataque_especial, int defesa_especial, int velocidade, String habilidade, String imgUrl) {
+    public PokemonEntry(int id, String nome, List<String> tipos, int ps, int ataque, int defesa, int ataque_especial, int defesa_especial, int velocidade, String habilidade, String imgUrl) {
         this.id = id;
         this.nome = nome;
         this.tipos = tipos;
@@ -39,7 +39,7 @@ public class PokemonEntry {
         return nome;
     }
 
-    public List<PokemonTipos> getTipos() {
+    public List<String> getTipos() {
         return tipos;
     }
 
