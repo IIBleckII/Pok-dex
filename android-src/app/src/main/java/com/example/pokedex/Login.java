@@ -13,10 +13,12 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 public class Login extends AppCompatActivity {
+    UserDatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
         EdgeToEdge.enable(this);
         setContentView(R.layout.activity_login);
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
@@ -24,6 +26,8 @@ public class Login extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        dbHelper = new UserDatabaseHelper(this);
+
         EditText edtNome=findViewById(R.id.edtLoginNome);
         EditText edtSenha=findViewById(R.id.edtLoginSenha);
         Button btnLogin=findViewById(R.id.btnLogin);
@@ -39,9 +43,12 @@ public class Login extends AppCompatActivity {
                     edtSenha.requestFocus();
                     edtSenha.setError("Preencha o campo");
                 }else{
-                    Intent intent=new Intent(Login.this, MainActivity.class);
-                    intent.putExtra("nome",edtNome.getText().toString());
-                    startActivity(intent);
+                    String strNome=edtNome.getText().toString();
+                    if(dbHelper.isUserRegistered(strNome)){
+                        Intent intent=new Intent(Login.this, MainActivity.class);
+                        intent.putExtra("nome",strNome);
+                        startActivity(intent);
+                    }
                 }
             }
         });
