@@ -5,7 +5,10 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    tools:context=".Login">
+    android:background="#FFFFFF"
+    tools:context=".Login"
+    tools:layout_editor_absoluteX="0dp"
+    tools:layout_editor_absoluteY="0dp">
 
     <EditText
         android:id="@+id/edtLoginNome"
@@ -20,21 +23,25 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.36" />
+        app:layout_constraintVertical_bias="0.36" /><![CDATA[
     />
+
+
+
+    ]]>
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnLogin"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        android:background="@color/blue"
+        android:layout_width="350dp"
+        android:layout_height="66dp"
+        android:layout_marginTop="36dp"
+        android:background="#FF0000"
         android:text="Login"
         android:textColor="@color/white"
         app:layout_constraintEnd_toEndOf="@+id/edtLoginSenha"
+        app:layout_constraintHorizontal_bias="0.866"
         app:layout_constraintStart_toStartOf="@+id/edtLoginSenha"
-        app:layout_constraintTop_toBottomOf="@+id/edtLoginSenha"
-        />
+        app:layout_constraintTop_toBottomOf="@+id/edtLoginSenha" />
 
     <EditText
         android:id="@+id/edtLoginSenha"
@@ -57,30 +64,26 @@
         android:layout_height="35dp"
         android:text="Não tem uma conta?"
         android:textColor="@color/black"
-        android:textSize="20sp"
+        android:textSize="16sp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.217"
+        app:layout_constraintHorizontal_bias="0.243"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.776" />
+        app:layout_constraintVertical_bias="0.668" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/btnIrCadastrar"
+    <TextView
+        android:id="@+id/tvw_cadastrar"
         android:layout_width="wrap_content"
-        android:layout_height="0dp"
-        android:layout_marginStart="8dp"
-
-        android:background="@color/red"
-        android:fontFamily="sans-serif"
-        android:text="Cadastre-se"
-        android:textColor="@color/white"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/tvwCadastrar"
+        android:layout_height="35dp"
+        android:text=" Cadastre-se agora."
+        android:textColor="#FF0000"
+        android:textSize="16sp"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.184"
+        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/tvwCadastrar"
-        app:layout_constraintTop_toTopOf="@+id/tvwCadastrar"
-        app:layout_constraintVertical_bias="0.0" />
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.668" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

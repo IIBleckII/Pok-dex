@@ -5,6 +5,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
@@ -31,7 +32,7 @@ public class Login extends AppCompatActivity {
         EditText edtNome=findViewById(R.id.edtLoginNome);
         EditText edtSenha=findViewById(R.id.edtLoginSenha);
         Button btnLogin=findViewById(R.id.btnLogin);
-        Button btnCadastro=findViewById(R.id.btnIrCadastrar);
+        TextView tvwCadastro=findViewById(R.id.tvw_cadastrar);
 
         btnLogin.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -52,7 +53,7 @@ public class Login extends AppCompatActivity {
                 }
             }
         });
-        btnCadastro.setOnClickListener(new View.OnClickListener() {
+        tvwCadastro.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
                 Intent intent=new Intent(Login.this, Cadastrar.class);
