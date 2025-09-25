@@ -1,14 +1,36 @@
 package com.example.pokedex;
 
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import java.util.ArrayList;
 
 public class MainActivity extends AppCompatActivity {
+
+    ArrayList<PokemonEntry> arrayPokemons;
+    RecyclerView rcvPokemons;
+
+    class PokemonEntry {
+        String Nome;
+        public PokemonEntry(String Nome) {
+            this.Nome = Nome;
+        }
+
+        public String getNome() {
+            return Nome;
+        }
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -20,5 +42,97 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+
+        rcvPokemons = findViewById(R.id.rcv_pokemon);
+        atualizaRV();
+
+        PokemonEntry pokemon = new PokemonEntry("Ola");
+        arrayPokemons.add(pokemon);
+    }
+
+    private void atualizaRV() {
+        arrayPokemons = new ArrayList<>();
+
+        rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons));
+        RecyclerView.LayoutManager manager =
+                new LinearLayoutManager(this,
+                        LinearLayoutManager.VERTICAL,
+                        false);
+        rcvPokemons.setLayoutManager(manager);
+
+        /*
+        String strSql = "SELECT * FROM disciplinas";
+
+        Cursor cursor = database.rawQuery(strSql, null);
+
+        try {
+            int intColunaID = cursor.getColumnIndex("id");
+            int intColunaNome = cursor.getColumnIndex("nome");
+            int intColunaProfessor = cursor.getColumnIndex("professor");
+            int intColunaAulas = cursor.getColumnIndex("aulas");
+
+            cursor.moveToFirst();
+            do {
+                //Alimenta o array do RV
+                String strNome = cursor.getString(intColunaNome);
+                String strProfesspr = cursor.getString(intColunaProfessor);
+                int intId = cursor.getInt(intColunaID);
+                int intAulas = cursor.getInt(intColunaAulas);
+                Disciplinas disciplinas = new Disciplinas(intId, strNome, strProfesspr, intAulas);
+                arrayPokemons.add(disciplinas);
+            } while (cursor.moveToNext());
+
+        }catch (Exception e){
+            Toast.makeText(this, "Nenhum registro encontrado", Toast.LENGTH_SHORT).show();
+        }finally {
+            //Destroi a comunicação com o banco
+            cursor.close();
+            //database.close();
+        }
+
+         */
+    }
+
+    private class AdapterPokemons extends
+            RecyclerView.Adapter {
+        ArrayList<PokemonEntry> arrayPokemons;
+
+        public AdapterPokemons(ArrayList<PokemonEntry> arrayPokemons) {
+            this.arrayPokemons = arrayPokemons;
+        }
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int viewType) {
+            View view = LayoutInflater.from(
+                    getApplicationContext()).inflate(
+                    R.layout.pokemon_entry,
+                    parent,
+                    false);
+            ViewHolderPokemonEntry viewHolderPokemonEntry =
+                    new ViewHolderPokemonEntry(view);
+            return viewHolderPokemonEntry;
+        }
+
+        @Override
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            ((ViewHolderPokemonEntry)holder).
+                    tvwNome.setText(arrayPokemons.get(position).getNome());
+        }
+
+        @Override
+        public int getItemCount() {
+            return arrayPokemons.size();
+        }
+    }
+
+    private class ViewHolderPokemonEntry extends
+            RecyclerView.ViewHolder{
+        TextView tvwNome;
+        public ViewHolderPokemonEntry(View itemView) {
+            super(itemView);
+            tvwNome = itemView.findViewById(R.id.pokemon_name);
+        }
     }
 }
+
+
