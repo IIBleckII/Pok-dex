@@ -49,6 +49,9 @@ public class Login extends AppCompatActivity {
                         Intent intent=new Intent(Login.this, MainActivity.class);
                         intent.putExtra("nome",strNome);
                         startActivity(intent);
+                    }else{
+                        edtNome.requestFocus();
+                        edtNome.setError("Nome ou senha incorretos");
                     }
                 }
             }
