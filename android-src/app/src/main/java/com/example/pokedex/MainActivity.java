@@ -21,17 +21,6 @@ public class MainActivity extends AppCompatActivity {
     ArrayList<PokemonEntry> arrayPokemons;
     RecyclerView rcvPokemons;
 
-    class PokemonEntry {
-        String Nome;
-        public PokemonEntry(String Nome) {
-            this.Nome = Nome;
-        }
-
-        public String getNome() {
-            return Nome;
-        }
-    }
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -45,9 +34,6 @@ public class MainActivity extends AppCompatActivity {
 
         rcvPokemons = findViewById(R.id.rcv_pokemon);
         atualizaRV();
-
-        PokemonEntry pokemon = new PokemonEntry("Ola");
-        arrayPokemons.add(pokemon);
     }
 
     private void atualizaRV() {
