@@ -1,3 +1,4 @@
 android-src/.gradle
 android-src/.idea
 android-src/app/build
+android-src/local.properties
