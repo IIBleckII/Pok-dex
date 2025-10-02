@@ -144,11 +144,11 @@ public class MainActivity extends AppCompatActivity {
         try {
             ArrayList<String> pokemonTipos = new ArrayList();
 
-            JSONObject tipos = response.getJSONObject("types");
-            JSONObject stats = response.getJSONObject("stats");
-            JSONObject abilities = response.getJSONObject("abilities");
+            JSONArray tipos = response.getJSONArray("types");
+            JSONArray stats = response.getJSONArray("stats");
+            JSONArray abilities = response.getJSONArray("abilities");
             for (int i = 0; i < tipos.length(); i++) {
-                pokemonTipos.add((String) ((JSONObject) ((JSONObject) tipos.get(String.valueOf(i))).get("type")).get("name"));
+                pokemonTipos.add((String) ((JSONObject) tipos.getJSONObject(i).get("type")).get("name"));
             }
 
             return new PokemonEntry(
@@ -161,7 +161,8 @@ public class MainActivity extends AppCompatActivity {
                     stats.getJSONObject(3).getInt("base_stat"),
                     stats.getJSONObject(4).getInt("base_stat"),
                     stats.getJSONObject(5).getInt("base_stat"),
-                    new ArrayList<String>(Arrays.asList("a", "b", "c")),
+                    new ArrayList<String>(Arrays.asList("a", "b", "c")) {
+                    },
                     response.getJSONObject("sprites").getString("front_default")
             );
         } catch (JSONException e) {
