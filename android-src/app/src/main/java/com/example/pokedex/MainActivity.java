@@ -1,9 +1,13 @@
 package com.example.pokedex;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CompoundButton;
+import android.widget.RadioButton;
+import android.widget.Switch;
 import android.widget.TextView;
 
 import androidx.activity.EdgeToEdge;
@@ -25,12 +29,17 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
+
+import kotlin.coroutines.CoroutineContext;
 
 public class MainActivity extends AppCompatActivity {
 
     ArrayList<PokemonEntry> arrayPokemons;
     RecyclerView rcvPokemons;
+    String name;
+    UserDatabaseHelper dbHelper;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -42,12 +51,16 @@ public class MainActivity extends AppCompatActivity {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
             return insets;
         });
+        dbHelper = new UserDatabaseHelper(this);
+        Intent intent = getIntent();
+        name=intent.getStringExtra("name");
 
         rcvPokemons = findViewById(R.id.rcv_pokemon);
         atualizaRV();
 
-        System.out.println("a");
-        addPokemon(70);
+        for(int i=1;i<10;i++){
+            addPokemon(i);
+        }
     }
 
     public void addPokemon(int intId) {
@@ -55,11 +68,17 @@ public class MainActivity extends AppCompatActivity {
             @Override
             public void run() {
                 JSONObject jsonObject = httpRequest(intId);
-                PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
-                runOnUiThread(() -> {
-                    arrayPokemons.add(pokemon);
-                    rcvPokemons.getAdapter().notifyItemInserted(arrayPokemons.size() - 1);
-                });
+                if (jsonObject != null) {
+                    PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
+                    runOnUiThread(() -> {
+                        arrayPokemons.add(pokemon);
+                        System.out.println("Encontroa Pokémon #" + intId);
+                        Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+                        rcvPokemons.getAdapter().notifyDataSetChanged();;
+                    });
+                } else {
+                    System.out.println("Falha ao buscar Pokémon #" + intId);
+                }
             }
         }).start();
     }
@@ -192,8 +211,20 @@ public class MainActivity extends AppCompatActivity {
 
         @Override
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-            ((ViewHolderPokemonEntry)holder).
-                    tvwNome.setText(arrayPokemons.get(position).getNome());
+            PokemonEntry pokemon =arrayPokemons.get(position);
+            ViewHolderPokemonEntry viewHolder=((ViewHolderPokemonEntry)holder);
+            viewHolder.tvwNome.setText(pokemon.getNome());
+            viewHolder.tvwId.setText(String.valueOf(pokemon.getId()));
+            viewHolder.btnCaptured.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(CompoundButton btnCaptured, boolean is_checked) {
+                    if(is_checked){
+                        dbHelper.registerCaptured(name, pokemon.getId());
+                    }else {
+                        dbHelper.deleteCaptured(name,pokemon.getId());
+                    }
+                }
+            });
         }
 
         @Override
@@ -205,9 +236,13 @@ public class MainActivity extends AppCompatActivity {
     private class ViewHolderPokemonEntry extends
             RecyclerView.ViewHolder{
         TextView tvwNome;
+        TextView tvwId;
+        Switch btnCaptured;
         public ViewHolderPokemonEntry(View itemView) {
             super(itemView);
             tvwNome = itemView.findViewById(R.id.pokemon_name);
+            tvwId = itemView.findViewById(R.id.tvw_id);
+            btnCaptured=itemView.findViewById(R.id.btn_captured);
         }
     }
 }

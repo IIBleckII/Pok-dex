@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 
 public class UserDatabaseHelper extends SQLiteOpenHelper {
     private static final String db_name="Usuarios";
-    private static final int db_version = 1;
+    private static final int db_version = 2;
 
     public UserDatabaseHelper(Context context){
         super(context,db_name,null,db_version);
@@ -17,19 +17,21 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
     @Override
     public void onCreate(SQLiteDatabase db) {
         String createUserTable="Create table Usuarios("+
-                "nome varchar primary key,"+
+                "nome text primary key,"+
                 "senha varchar)";
         db.execSQL(createUserTable);
 
         String createFavoritesTable="Create table Favoritos("+
-                "nome_treinador varchar primary key,"+
-                "id_pokemon int primary key," +
+                "nome_treinador text,"+
+                "id_pokemon int," +
+                "PRIMARY KEY(nome_treinador, id_pokemon),"+
                 "foreign key(nome_treinador) references Usuarios(nome))";
         db.execSQL(createFavoritesTable);
 
         String createCapturedTable="Create table Capturados("+
-                "nome_treinador varchar primary key,"+
-                "id_pokemon int primary key," +
+                "nome_treinador text,"+
+                "id_pokemon int," +
+                "PRIMARY KEY(nome_treinador, id_pokemon),"+
                 "foreign key(nome_treinador) references Usuarios(nome))";
         db.execSQL(createCapturedTable);
     }
@@ -85,7 +87,7 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 
     public boolean isCapturedRegistered(String nome, int id) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.query("Captured",null,
+        Cursor cursor = db.query("Capturados",null,
                 "nome_treinador = ? AND int_pokemon=?",new String[]{nome,String.valueOf(id)},
                 null,null,null);
 
@@ -101,8 +103,16 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         values.put("nome_treinador", nome);
         values.put("id_pokemon", id);
 
-        long result = db.insert("Captured", null, values);
+        long result = db.insert("Capturados", null, values);
         return result != -1;
     }
 
+    public void deleteCaptured(String nome,int id){
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        String[] values = new String[]{nome,String.valueOf(id)};
+
+        db.delete("Capturados", "nome_treinador=? and id_pokemon=?",values);
+
+    }
 }
