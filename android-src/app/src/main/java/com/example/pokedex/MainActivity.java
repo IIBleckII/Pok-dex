@@ -47,49 +47,56 @@ public class MainActivity extends AppCompatActivity {
         atualizaRV();
 
         System.out.println("a");
-        httpRequest(70);
+        addPokemon(70);
     }
 
-    public void httpRequest(int intId){
+    public void addPokemon(int intId) {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                try {
-                    URL url = new URL("https://pokeapi.co/api/v2/pokemon/" + intId);
-                    HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-                    connection.setRequestMethod("GET");
-
-                    int statusCode = connection.getResponseCode();
-                    System.out.println("Código de Status: " + statusCode);
-
-                    if(statusCode == HttpURLConnection.HTTP_OK){
-                        BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
-                        String strLine;
-                        StringBuilder response = new StringBuilder();
-                        while ((strLine = reader.readLine()) != null){
-                            response.append(strLine);
-                        }
-                        reader.close();
-                        System.out.println("Corpo da resposta: " + response.toString());
-
-                        JSONObject jsonObject = new JSONObject(response.toString());
-
-                        PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
-                        System.out.println(pokemon);
-                        arrayPokemons.add(pokemon);
-                    }
-                    else {
-                        System.out.println("Falha na requisição. Código de erro: " + statusCode);
-                    }
-
-                    connection.disconnect();
-
-                }catch (Exception e){
-                    System.out.println(e);
-                }
+                JSONObject jsonObject = httpRequest(intId);
+                PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
+                runOnUiThread(() -> {
+                    arrayPokemons.add(pokemon);
+                    rcvPokemons.getAdapter().notifyItemInserted(arrayPokemons.size() - 1);
+                });
             }
         }).start();
     }
+
+    public JSONObject httpRequest(int intId){
+        try {
+            URL url = new URL("https://pokeapi.co/api/v2/pokemon/" + intId);
+            HttpURLConnection connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+
+            int statusCode = connection.getResponseCode();
+            System.out.println("Código de Status: " + statusCode);
+
+            if(statusCode == HttpURLConnection.HTTP_OK){
+                BufferedReader reader = new BufferedReader(new InputStreamReader(connection.getInputStream()));
+                String strLine;
+                StringBuilder response = new StringBuilder();
+                while ((strLine = reader.readLine()) != null){
+                    response.append(strLine);
+                }
+                reader.close();
+
+                JSONObject jsonObject = new JSONObject(response.toString());
+                System.out.println("Corpo da resposta: " + jsonObject);
+
+                return jsonObject;
+            }
+            else {
+                System.out.println("Falha na requisição. Código de erro: " + statusCode);
+            }
+            connection.disconnect();
+        } catch (Exception e){
+            System.out.println(e);
+        }
+        return null;
+    }
+
     private void atualizaRV() {
         arrayPokemons = new ArrayList<>();
 
@@ -144,17 +151,16 @@ public class MainActivity extends AppCompatActivity {
                 pokemonTipos.add((String) ((JSONObject) ((JSONObject) tipos.get(String.valueOf(i))).get("type")).get("name"));
             }
 
-
             return new PokemonEntry(
                     response.getInt("id"),
                     response.getString("name"),
                     pokemonTipos,
-                    stats.getJSONObject("0").getInt("base_stat"),
-                    stats.getJSONObject("1").getInt("base_stat"),
-                    stats.getJSONObject("2").getInt("base_stat"),
-                    stats.getJSONObject("3").getInt("base_stat"),
-                    stats.getJSONObject("4").getInt("base_stat"),
-                    stats.getJSONObject("5").getInt("base_stat"),
+                    stats.getJSONObject(0).getInt("base_stat"),
+                    stats.getJSONObject(1).getInt("base_stat"),
+                    stats.getJSONObject(2).getInt("base_stat"),
+                    stats.getJSONObject(3).getInt("base_stat"),
+                    stats.getJSONObject(4).getInt("base_stat"),
+                    stats.getJSONObject(5).getInt("base_stat"),
                     new ArrayList<String>(Arrays.asList("a", "b", "c")),
                     response.getJSONObject("sprites").getString("front_default")
             );
