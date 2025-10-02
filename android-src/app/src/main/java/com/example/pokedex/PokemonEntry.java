@@ -14,10 +14,10 @@ public class PokemonEntry {
     int defesa_especial;
     int velocidade;
 
-    String habilidade;
+    List<String> habilidades;
     String imgUrl;
 
-    public PokemonEntry(int id, String nome, List<String> tipos, int ps, int ataque, int defesa, int ataque_especial, int defesa_especial, int velocidade, String habilidade, String imgUrl) {
+    public PokemonEntry(int id, String nome, List<String> tipos, int ps, int ataque, int defesa, int ataque_especial, int defesa_especial, int velocidade, List<String> habilidades, String imgUrl) {
         this.id = id;
         this.nome = nome;
         this.tipos = tipos;
@@ -27,7 +27,7 @@ public class PokemonEntry {
         this.ataque_especial = ataque_especial;
         this.defesa_especial = defesa_especial;
         this.velocidade = velocidade;
-        this.habilidade = habilidade;
+        this.habilidades = habilidades;
         this.imgUrl = imgUrl;
     }
 
@@ -67,8 +67,8 @@ public class PokemonEntry {
         return velocidade;
     }
 
-    public String getHabilidade() {
-        return habilidade;
+    public List<String> getHabilidades() {
+        return habilidades;
     }
 
     public String getImgUrl() {

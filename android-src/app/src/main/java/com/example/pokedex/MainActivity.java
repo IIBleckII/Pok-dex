@@ -24,6 +24,7 @@ import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.util.Arrays;
 import java.util.List;
 
 public class MainActivity extends AppCompatActivity {
@@ -143,6 +144,7 @@ public class MainActivity extends AppCompatActivity {
                 pokemonTipos.add((String) ((JSONObject) ((JSONObject) tipos.get(String.valueOf(i))).get("type")).get("name"));
             }
 
+
             return new PokemonEntry(
                     response.getInt("id"),
                     response.getString("name"),
@@ -153,7 +155,7 @@ public class MainActivity extends AppCompatActivity {
                     stats.getJSONObject("3").getInt("base_stat"),
                     stats.getJSONObject("4").getInt("base_stat"),
                     stats.getJSONObject("5").getInt("base_stat"),
-                    "NOT IMPLEMENTED",
+                    new ArrayList<String>(Arrays.asList("a", "b", "c")),
                     response.getJSONObject("sprites").getString("front_default")
             );
         } catch (JSONException e) {
