@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.CompoundButton;
+import android.widget.ImageView;
 import android.widget.RadioButton;
 import android.widget.Switch;
 import android.widget.TextView;
@@ -17,6 +18,8 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -213,8 +216,9 @@ public class MainActivity extends AppCompatActivity {
         public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
             PokemonEntry pokemon =arrayPokemons.get(position);
             ViewHolderPokemonEntry viewHolder=((ViewHolderPokemonEntry)holder);
-            viewHolder.tvwNome.setText(pokemon.getNome());
-            viewHolder.tvwId.setText(String.valueOf(pokemon.getId()));
+            viewHolder.tvwNome.setText(pokemon.getNome().substring(0, 1).toUpperCase() + pokemon.getNome().substring(1).toLowerCase());
+            Glide.with(MainActivity.this).load(pokemon.getImgUrl()).into(viewHolder.imgSprite);
+            viewHolder.tvwId.setText("#" + String.valueOf(pokemon.getId()));
             viewHolder.btnCaptured.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
                 @Override
                 public void onCheckedChanged(CompoundButton btnCaptured, boolean is_checked) {
@@ -237,9 +241,11 @@ public class MainActivity extends AppCompatActivity {
             RecyclerView.ViewHolder{
         TextView tvwNome;
         TextView tvwId;
+        ImageView imgSprite;
         Switch btnCaptured;
         public ViewHolderPokemonEntry(View itemView) {
             super(itemView);
+            imgSprite = itemView.findViewById(R.id.img_sprite);
             tvwNome = itemView.findViewById(R.id.pokemon_name);
             tvwId = itemView.findViewById(R.id.tvw_id);
             btnCaptured=itemView.findViewById(R.id.btn_captured);
