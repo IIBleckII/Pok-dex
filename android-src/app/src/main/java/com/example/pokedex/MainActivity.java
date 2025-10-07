@@ -1,6 +1,7 @@
 package com.example.pokedex;
 
 import android.content.Intent;
+import android.database.Cursor;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -63,6 +64,7 @@ public class MainActivity extends AppCompatActivity {
 
         for(int i=1;i<10;i++){
             addPokemon(i);
+
         }
     }
 
@@ -70,18 +72,55 @@ public class MainActivity extends AppCompatActivity {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                JSONObject jsonObject = httpRequest(intId);
-                if (jsonObject != null) {
-                    PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
-                    runOnUiThread(() -> {
-                        arrayPokemons.add(pokemon);
-                        System.out.println("Encontroa Pokémon #" + intId);
-                        Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-                        rcvPokemons.getAdapter().notifyDataSetChanged();;
-                    });
-                } else {
-                    System.out.println("Falha ao buscar Pokémon #" + intId);
+                Cursor cursor=dbHelper.getPokemon(intId);
+                if(cursor!=null && cursor.moveToFirst()){
+
+                    int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
+                    String nome=cursor.getString(cursor.getColumnIndexOrThrow("nome"));
+                    String tiposStr = cursor.getString(cursor.getColumnIndexOrThrow("tipos"));
+                    ArrayList<String> tipos= new ArrayList<>();
+
+                    if (tiposStr != null && !tiposStr.isEmpty()) {
+                        tipos = new ArrayList<>(Arrays.asList(tiposStr.split(",")));
+                    } else {
+
+                        tipos = new ArrayList<>();
+                    }
+
+                    int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
+                    int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
+                    int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
+                    int ataque_especial=cursor.getInt(cursor.getColumnIndexOrThrow("ataque_especial"));
+                    int defesa_especial=cursor.getInt(cursor.getColumnIndexOrThrow("defesa_especial"));
+                    int velocidade=cursor.getInt(cursor.getColumnIndexOrThrow("velocidade"));
+
+                    String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
+                    ArrayList<String> habilidades= new ArrayList<>();
+
+
+                    habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
+
+
+                    String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
+                    arrayPokemons.add(new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
+                            velocidade,habilidades,imgUrl));
+                    Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+                    rcvPokemons.getAdapter().notifyDataSetChanged();
+                }else {
+                    JSONObject jsonObject = httpRequest(intId);
+                    if (jsonObject != null) {
+                        PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
+                        runOnUiThread(() -> {
+                            arrayPokemons.add(pokemon);
+                            System.out.println("Encontroa Pokémon #" + intId);
+                            Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+                            rcvPokemons.getAdapter().notifyDataSetChanged();
+                        });
+                    } else {
+                        System.out.println("Falha ao buscar Pokémon #" + intId);
+                    }
                 }
+                cursor.close();
             }
         }).start();
     }
@@ -165,6 +204,7 @@ public class MainActivity extends AppCompatActivity {
     public PokemonEntry getPokemonEntryFromJson(JSONObject response) {
         try {
             ArrayList<String> pokemonTipos = new ArrayList();
+            ArrayList<String> pokemonHabilidades = new ArrayList();
 
             JSONArray tipos = response.getJSONArray("types");
             JSONArray stats = response.getJSONArray("stats");
@@ -172,7 +212,21 @@ public class MainActivity extends AppCompatActivity {
             for (int i = 0; i < tipos.length(); i++) {
                 pokemonTipos.add((String) ((JSONObject) tipos.getJSONObject(i).get("type")).get("name"));
             }
+            for (int i = 0; i < abilities.length(); i++) {
+                pokemonHabilidades.add((String) ((JSONObject) abilities.getJSONObject(i).get("ability")).get("name"));
+            }
 
+            dbHelper.registerPokemon( String.valueOf(response.getInt("id")),
+                    response.getString("name"),
+                    pokemonTipos,
+                    String.valueOf(stats.getJSONObject(0).getInt("base_stat")),
+                    String.valueOf(stats.getJSONObject(1).getInt("base_stat")),
+                    String.valueOf(stats.getJSONObject(3).getInt("base_stat")),
+                    String.valueOf(stats.getJSONObject(2).getInt("base_stat")),
+                    String.valueOf(stats.getJSONObject(4).getInt("base_stat")),
+                    String.valueOf(stats.getJSONObject(5).getInt("base_stat")),
+                    pokemonHabilidades,
+                    response.getJSONObject("sprites").getString("front_default"));
             return new PokemonEntry(
                     response.getInt("id"),
                     response.getString("name"),
@@ -183,8 +237,7 @@ public class MainActivity extends AppCompatActivity {
                     stats.getJSONObject(3).getInt("base_stat"),
                     stats.getJSONObject(4).getInt("base_stat"),
                     stats.getJSONObject(5).getInt("base_stat"),
-                    new ArrayList<String>(Arrays.asList("a", "b", "c")) {
-                    },
+                    pokemonHabilidades,
                     response.getJSONObject("sprites").getString("front_default")
             );
         } catch (JSONException e) {

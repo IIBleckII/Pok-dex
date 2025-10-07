@@ -41,7 +41,7 @@ public class Cadastrar extends AppCompatActivity {
                 }else{
                     String strNome=edtNome.getText().toString();
                     String strSenha=edtSenha.getText().toString();
-                    if(dbHelper.isUserRegistered(strNome)){
+                    if(dbHelper.isUserRegistered(strNome,strSenha)){
                         edtNome.requestFocus();
                         edtNome.setError("Esse nome já está em uso");
                     }else {

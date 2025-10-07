@@ -6,9 +6,11 @@ import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 
+import java.util.ArrayList;
+
 public class UserDatabaseHelper extends SQLiteOpenHelper {
     private static final String db_name="Usuarios";
-    private static final int db_version = 2;
+    private static final int db_version = 4;
 
     public UserDatabaseHelper(Context context){
         super(context,db_name,null,db_version);
@@ -16,23 +18,61 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onCreate(SQLiteDatabase db) {
-        String createUserTable="Create table Usuarios("+
-                "nome text primary key,"+
-                "senha varchar)";
-        db.execSQL(createUserTable);
+        String createUsersTable="Create table Usuarios("+
+                "nome text not null primary key,"+
+                "senha text not null)";
+        db.execSQL(createUsersTable);
+
+        String createPokemonsTable="Create table Pokemons("+
+                "id int not null primary key,"+
+                "nome text not null," +
+                "ps int not null," +
+                "ataque int not null," +
+                "ataque_especial int not null," +
+                "defesa int not null," +
+                "defesa_especial int not null," +
+                "velocidade int not null," +
+                "img_url text not null)";
+        db.execSQL(createPokemonsTable);
+
+        String createTypesTable="Create table Tipos("+
+                "nome text not null primary key)";
+        db.execSQL(createTypesTable);
+
+        String createAbilitiesTable="Create table Habilidades("+
+                "nome text not null primary key)";
+        db.execSQL(createAbilitiesTable);
+
+        String createPokemonTypeTable="Create table Pokemon_Tipo("+
+                "nome_tipo text not null,"+
+                "id_pokemon int not null," +
+                "PRIMARY KEY(nome_tipo, id_pokemon),"+
+                "foreign key(nome_tipo) references Tipos(nome)," +
+                "foreign key(id_pokemon) references Pokemons(id))";
+        db.execSQL(createPokemonTypeTable);
+
+        String createPokemonAbilityTable="Create table Pokemon_Habilidade("+
+                "nome_habilidade text not null,"+
+                "id_pokemon int not null," +
+                "PRIMARY KEY(nome_habilidade, id_pokemon),"+
+                "foreign key(nome_habilidade) references Habilidades(nome)," +
+                "foreign key(id_pokemon) references Pokemons(id))";
+        db.execSQL(createPokemonAbilityTable);
 
         String createFavoritesTable="Create table Favoritos("+
-                "nome_treinador text,"+
-                "id_pokemon int," +
+                "nome_treinador text not null,"+
+                "id_pokemon int not null," +
                 "PRIMARY KEY(nome_treinador, id_pokemon),"+
-                "foreign key(nome_treinador) references Usuarios(nome))";
+                "foreign key(nome_treinador) references Usuarios(nome)," +
+                "foreign key(id_pokemon) references Pokemons(id))";
         db.execSQL(createFavoritesTable);
 
         String createCapturedTable="Create table Capturados("+
-                "nome_treinador text,"+
-                "id_pokemon int," +
+                "nome_treinador text not null,"+
+                "id_pokemon int not null," +
                 "PRIMARY KEY(nome_treinador, id_pokemon),"+
-                "foreign key(nome_treinador) references Usuarios(nome))";
+                "foreign key(nome_treinador) references Usuarios(nome)," +
+                "foreign key(id_pokemon) references Pokemons(id))";
         db.execSQL(createCapturedTable);
     }
 
@@ -41,11 +81,16 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS Usuarios");
         db.execSQL("DROP TABLE IF EXISTS Favoritos");
         db.execSQL("DROP TABLE IF EXISTS Capturados");
+        db.execSQL("DROP TABLE IF EXISTS Pokemons");
+        db.execSQL("DROP TABLE IF EXISTS Pokemon_Tipo");
+        db.execSQL("DROP TABLE IF EXISTS Pokemon_Habilidade");
+        db.execSQL("DROP TABLE IF EXISTS Habilidades");
+        db.execSQL("DROP TABLE IF EXISTS Tipos");
         onCreate(db);
     }
-    public boolean isUserRegistered(String nome) {
+    public boolean isUserRegistered(String nome, String senha) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.query("Usuarios",null,"nome = ?",new String[]{nome},null,null,null);
+        Cursor cursor = db.query("Usuarios",null,"nome = ? AND senha= ?",new String[]{nome,senha},null,null,null);
 
         boolean isRegistered = cursor.moveToFirst();
         cursor.close();
@@ -115,4 +160,119 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         db.delete("Capturados", "nome_treinador=? and id_pokemon=?",values);
 
     }
+    public boolean isTypeRegistered(String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query("Tipos",null,"nome = ?",new String[]{nome},null,null,null);
+
+        boolean isRegistered = cursor.moveToFirst();
+        cursor.close();
+        return isRegistered;
+    }
+
+    public boolean registerType(String nome) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("nome", nome);
+
+        long result = db.insert("Tipos", null, values);
+        return result != -1;
+    }
+    public boolean isAbilityRegistered(String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query("Habilidades",null,"nome =?",new String[]{nome},null,null,null);
+
+        boolean isRegistered = cursor.moveToFirst();
+        cursor.close();
+        return isRegistered;
+    }
+
+    public boolean registerAbility(String nome) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues values = new ContentValues();
+        values.put("nome", nome);
+
+        long result = db.insert("Habilidades", null, values);
+        return result != -1;
+    }
+
+//    public boolean isPokemonRegistered(String id) {
+//        SQLiteDatabase db = this.getReadableDatabase();
+//        Cursor cursor = db.query("Pokemons",null,"id =?",new String[]{id},null,null,null);
+//
+//        boolean isRegistered = cursor.moveToFirst();
+//        cursor.close();
+//        return isRegistered;
+//    }
+    public boolean registerPokemon(String id, String nome, ArrayList<String> tipos, String ps, String ataque, String ataque_especial, String defesa,
+                                   String defesa_especial, String velocidade, ArrayList<String> habilidades,String img_url) {
+        SQLiteDatabase db = this.getWritableDatabase();
+
+        ContentValues valuesPokemon = new ContentValues();
+        valuesPokemon.put("id", id);
+        valuesPokemon.put("nome", nome);
+        valuesPokemon.put("ps", ps);
+        valuesPokemon.put("ataque", ataque);
+        valuesPokemon.put("ataque_especial", ataque_especial);
+        valuesPokemon.put("defesa", defesa);
+        valuesPokemon.put("defesa_especial", defesa_especial);
+        valuesPokemon.put("velocidade", velocidade);
+        valuesPokemon.put("img_url", img_url);
+
+        long result = db.insert("Pokemons", null, valuesPokemon);
+
+        System.out.println(tipos.size());
+        for(int i=0; i<tipos.size();i++){
+            ContentValues valuesPokemonTipo = new ContentValues();
+
+            valuesPokemonTipo.put("id_pokemon", id);
+            valuesPokemonTipo.put("nome_tipo", tipos.get(i));
+
+            System.out.println(tipos.get(i));
+
+            if(!isTypeRegistered(tipos.get(i))){
+                registerType(tipos.get(i));
+            }
+
+            long result1 = db.insert("Pokemon_Tipo", null, valuesPokemonTipo);
+            System.out.println(result1);
+        }
+
+        for(int i=0; i<habilidades.size();i++){
+            ContentValues valuesPokemonHabilidade = new ContentValues();
+
+            valuesPokemonHabilidade.put("id_pokemon", id);
+            valuesPokemonHabilidade.put("nome_habilidade", habilidades.get(i));
+
+            if(!isAbilityRegistered(habilidades.get(i))){
+                registerAbility(habilidades.get(i));
+            }
+
+            long result2 = db.insert("Pokemon_Habilidade", null, valuesPokemonHabilidade);
+        }
+
+        return result != -1;
+    }
+    public Cursor getPokemon(int id) {
+        SQLiteDatabase db = this.getReadableDatabase();
+
+        String query = "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
+                "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
+                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
+                "FROM Pokemons P " +
+                "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +
+                "LEFT JOIN Tipos T ON PT.nome_tipo = T.nome " +
+                "LEFT JOIN Pokemon_Habilidade PH ON P.id = PH.id_pokemon " +
+                "LEFT JOIN Habilidades H ON PH.nome_habilidade = H.nome " +
+                "WHERE P.id = ? " +
+                "GROUP BY P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url";
+        Cursor cursor = db.rawQuery(query,new String[]{String.valueOf(id)});
+
+        return cursor;
+    }
+
+
 }

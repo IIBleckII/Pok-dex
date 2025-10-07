@@ -45,7 +45,8 @@ public class Login extends AppCompatActivity {
                     edtSenha.setError("Preencha o campo");
                 }else{
                     String strNome=edtNome.getText().toString();
-                    if(dbHelper.isUserRegistered(strNome)){
+                    String strSenha=edtSenha.getText().toString();
+                    if(dbHelper.isUserRegistered(strNome,strSenha)){
                         Intent intent=new Intent(Login.this, MainActivity.class);
                         intent.putExtra("nome",strNome);
                         startActivity(intent);
