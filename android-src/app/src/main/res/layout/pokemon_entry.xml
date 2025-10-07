@@ -33,15 +33,6 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.509" />
 
-    <Switch
-        android:id="@+id/btn_captured"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.787"
-        app:layout_constraintStart_toEndOf="@+id/tvw_id"
-        tools:layout_editor_absoluteY="38dp" />
-
     <ImageView
         android:id="@+id/img_sprite"
         android:layout_width="105dp"
@@ -53,5 +44,27 @@
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintVertical_bias="0.0"
         app:srcCompat="@drawable/edt_text_drawable" />
+
+    <ImageButton
+        android:id="@+id/btn_captured"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:layout_marginStart="132dp"
+        android:layout_marginTop="28dp"
+        app:layout_constraintStart_toEndOf="@+id/tvw_id"
+        app:layout_constraintTop_toTopOf="parent"
+        app:srcCompat="@drawable/not_captured_icon" />
+
+    <ImageButton
+        android:id="@+id/btn_favorite"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="0.29"
+        app:layout_constraintStart_toEndOf="@+id/btn_captured"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.432"
+        app:srcCompat="@drawable/not_favorite_icon" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

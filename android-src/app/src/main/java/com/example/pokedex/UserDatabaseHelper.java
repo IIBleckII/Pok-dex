@@ -107,6 +107,17 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         long result = db.insert("Usuarios", null, values);
         return result != -1;
     }
+    public int totalFavoritesRegistered(String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query("Favoritos",null,
+                "nome_treinador = ?"
+                ,new String[]{nome},null,null,null);
+
+        int total = cursor.getCount();
+        cursor.close();
+        return total;
+    }
+
 
     public boolean isFavoriteRegistered(String nome,int id) {
         SQLiteDatabase db = this.getReadableDatabase();
@@ -129,11 +140,28 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         long result = db.insert("Favoritos", null, values);
         return result != -1;
     }
+    public void deleteFavorite(String nome,int id){
+        SQLiteDatabase db = this.getWritableDatabase();
 
+        String[] values = new String[]{nome,String.valueOf(id)};
+
+        db.delete("Favoritos", "nome_treinador=? and id_pokemon=?",values);
+
+    }
+    public int totalCapturedRegistered(String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query("Capturados",null,
+                "nome_treinador = ?"
+                ,new String[]{nome},null,null,null);
+
+        int total = cursor.getCount();
+        cursor.close();
+        return total;
+    }
     public boolean isCapturedRegistered(String nome, int id) {
         SQLiteDatabase db = this.getReadableDatabase();
         Cursor cursor = db.query("Capturados",null,
-                "nome_treinador = ? AND int_pokemon=?",new String[]{nome,String.valueOf(id)},
+                "nome_treinador = ? AND id_pokemon=?",new String[]{nome,String.valueOf(id)},
                 null,null,null);
 
         boolean isRegistered = cursor.moveToFirst();
@@ -275,4 +303,17 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
     }
 
 
+//    public Cursor getPokemonFavorite(int intRow, String name) {
+//
+//    }
+//    public int totalFavoritesRegistered(String nome) {
+//        SQLiteDatabase db = this.getReadableDatabase();
+//        Cursor cursor = db.query("Favoritos",null,
+//                "nome_treinador = ?"
+//                ,new String[]{nome},null,null,null);
+//
+//        int total = cursor.getCount();
+//        cursor.close();
+//        return total;
+//    }
 }
