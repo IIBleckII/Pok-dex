@@ -88,9 +88,17 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         db.execSQL("DROP TABLE IF EXISTS Tipos");
         onCreate(db);
     }
-    public boolean isUserRegistered(String nome, String senha) {
+    public boolean isUserRegistered(String nome) {
         SQLiteDatabase db = this.getReadableDatabase();
-        Cursor cursor = db.query("Usuarios",null,"nome = ? AND senha= ?",new String[]{nome,senha},null,null,null);
+        Cursor cursor = db.query("Usuarios",null,"nome =?",new String[]{nome},null,null,null);
+
+        boolean isRegistered = cursor.moveToFirst();
+        cursor.close();
+        return isRegistered;
+    }
+    public boolean isPasswordUserCorrect(String nome,String senha) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        Cursor cursor = db.query("Usuarios",null,"nome =? and senha=?",new String[]{nome,senha},null,null,null);
 
         boolean isRegistered = cursor.moveToFirst();
         cursor.close();
@@ -303,17 +311,46 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
     }
 
 
-//    public Cursor getPokemonFavorite(int intRow, String name) {
-//
-//    }
-//    public int totalFavoritesRegistered(String nome) {
-//        SQLiteDatabase db = this.getReadableDatabase();
-//        Cursor cursor = db.query("Favoritos",null,
-//                "nome_treinador = ?"
-//                ,new String[]{nome},null,null,null);
-//
-//        int total = cursor.getCount();
-//        cursor.close();
-//        return total;
-//    }
+    public Cursor getPokemonFavorite(int intRow, String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query= "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
+                "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
+                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
+                "FROM Pokemons P " +
+                "INNER JOIN Favoritos F ON P.id = F.id_pokemon " +
+                "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +
+                "LEFT JOIN Tipos T ON PT.nome_tipo = T.nome " +
+                "LEFT JOIN Pokemon_Habilidade PH ON P.id = PH.id_pokemon " +
+                "LEFT JOIN Habilidades H ON PH.nome_habilidade = H.nome " +
+                "WHERE F.nome_treinador = ? " +
+                "GROUP BY P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url " +
+                "ORDER BY F.id_pokemon ASC";
+        Cursor cursor = db.rawQuery(query,new String[]{nome});
+        cursor.moveToPosition(intRow);
+        return cursor;
+    }
+
+    public Cursor getPokemonCaptured(int intRow, String nome) {
+        SQLiteDatabase db = this.getReadableDatabase();
+        String query= "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
+                "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
+                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
+                "FROM Pokemons P " +
+                "INNER JOIN Capturados C ON P.id = C.id_pokemon " +
+                "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +
+                "LEFT JOIN Tipos T ON PT.nome_tipo = T.nome " +
+                "LEFT JOIN Pokemon_Habilidade PH ON P.id = PH.id_pokemon " +
+                "LEFT JOIN Habilidades H ON PH.nome_habilidade = H.nome " +
+                "WHERE C.nome_treinador = ? " +
+                "GROUP BY P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
+                "P.defesa, P.defesa_especial, P.velocidade, P.img_url " +
+                "ORDER BY C.id_pokemon ASC";
+        Cursor cursor = db.rawQuery(query,new String[]{nome});
+
+        cursor.moveToPosition(intRow);
+        return cursor;
+    }
 }

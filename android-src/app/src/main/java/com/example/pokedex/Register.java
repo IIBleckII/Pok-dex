@@ -12,7 +12,7 @@ import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-public class Cadastrar extends AppCompatActivity {
+public class Register extends AppCompatActivity {
     UserDatabaseHelper dbHelper;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,12 +41,12 @@ public class Cadastrar extends AppCompatActivity {
                 }else{
                     String strNome=edtNome.getText().toString();
                     String strSenha=edtSenha.getText().toString();
-                    if(dbHelper.isUserRegistered(strNome,strSenha)){
+                    if(dbHelper.isUserRegistered(strNome)){
                         edtNome.requestFocus();
                         edtNome.setError("Esse nome já está em uso");
                     }else {
                         dbHelper.registerUser(strNome,strSenha);
-                        Intent intent=new Intent(Cadastrar.this, MainActivity.class);
+                        Intent intent=new Intent(Register.this, MainActivity.class);
                         intent.putExtra("nome",strNome);
                         startActivity(intent);
                     }

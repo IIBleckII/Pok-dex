@@ -46,7 +46,7 @@ public class Login extends AppCompatActivity {
                 }else{
                     String strNome=edtNome.getText().toString();
                     String strSenha=edtSenha.getText().toString();
-                    if(dbHelper.isUserRegistered(strNome,strSenha)){
+                    if(dbHelper.isPasswordUserCorrect(strNome,strSenha)){
                         Intent intent=new Intent(Login.this, MainActivity.class);
                         intent.putExtra("nome",strNome);
                         startActivity(intent);
@@ -60,7 +60,7 @@ public class Login extends AppCompatActivity {
         tvwCadastro.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                Intent intent=new Intent(Login.this, Cadastrar.class);
+                Intent intent=new Intent(Login.this, Register.class);
                 startActivity(intent);
             }
         });

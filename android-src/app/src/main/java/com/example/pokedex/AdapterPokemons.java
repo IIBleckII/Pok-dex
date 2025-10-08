@@ -15,14 +15,26 @@ import java.util.ArrayList;
 
 public class AdapterPokemons extends
         RecyclerView.Adapter {
+    public interface OnPokemonActionListener {
+        void onCaptured(PokemonEntry pokemon);
+        void onReleased(PokemonEntry pokemon);
+        void onFavorited(PokemonEntry pokemon);
+        void onUnfavorited(PokemonEntry pokemon);
+    }
     Context context;
     UserDatabaseHelper dbhelper;
     ArrayList<PokemonEntry> arrayPokemons;
+    OnPokemonActionListener listener;
 
-    public AdapterPokemons(ArrayList<PokemonEntry> arrayPokemons, Context context,UserDatabaseHelper dbhelper) {
+
+
+    public AdapterPokemons(ArrayList<PokemonEntry> arrayPokemons,
+                           Context context,UserDatabaseHelper dbhelper,
+                           OnPokemonActionListener listener) {
         this.arrayPokemons = arrayPokemons;
         this.context=context;
         this.dbhelper=dbhelper;
+        this.listener=listener;
     }
 
     @Override
@@ -58,10 +70,12 @@ public class AdapterPokemons extends
             if (captured) {
                 dbhelper.deleteCaptured(name, pokemon.getId());
                 viewHolder.btnCaptured.setImageResource(R.drawable.not_captured_icon);
+                listener.onReleased(pokemon);
 
             } else {
                 dbhelper.registerCaptured(name, pokemon.getId());
                 viewHolder.btnCaptured.setImageResource(R.drawable.captured_icon);
+                listener.onCaptured(pokemon);
             }
             viewHolder.btnCaptured.setScaleType(ImageView.ScaleType.FIT_CENTER);
         });
@@ -78,10 +92,12 @@ public class AdapterPokemons extends
             if (favorite) {
                 dbhelper.deleteFavorite(name, pokemon.getId());
                 viewHolder.btnFavorite.setImageResource(R.drawable.not_favorite_icon);
+                listener.onUnfavorited(pokemon);
 
             } else {
                 dbhelper.registerFavorite(name, pokemon.getId());
                 viewHolder.btnFavorite.setImageResource(R.drawable.favorite_icon);
+                listener.onFavorited(pokemon);
             }
             viewHolder.btnFavorite.setScaleType(ImageView.ScaleType.FIT_CENTER);
         });
