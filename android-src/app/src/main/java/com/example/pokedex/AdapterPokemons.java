@@ -1,12 +1,16 @@
 package com.example.pokedex;
 
 import android.content.Context;
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 
 import androidx.fragment.app.FragmentManager;
+import androidx.constraintlayout.widget.ConstraintLayout;
+import androidx.constraintlayout.widget.ConstraintSet;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
@@ -55,12 +59,36 @@ public class AdapterPokemons extends
 
     @Override
     public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+        LinearLayout.LayoutParams layoutParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, // Largura como match_parent
+                ViewGroup.LayoutParams.MATCH_PARENT  // Altura como wrap_content, ajuste se necessário
+        );
+
         PokemonEntry pokemon =arrayPokemons.get(position);
         String name =((MainActivity) context).getName();
         ViewHolderPokemonEntry viewHolder=((ViewHolderPokemonEntry)holder);
         viewHolder.tvwNome.setText(pokemon.getNome().substring(0, 1).toUpperCase() + pokemon.getNome().substring(1).toLowerCase());
         Glide.with(context).load(pokemon.getImgUrl()).into(viewHolder.imgSprite);
         viewHolder.tvwId.setText("#" + String.valueOf(pokemon.getId()));
+        viewHolder.tvwFirstType.setText(pokemon.getTipos().get(0).toUpperCase());
+        if(pokemon.getTipos().size() > 1){
+            viewHolder.tvwSecondType.setText(pokemon.getTipos().get(1).toUpperCase());
+            System.out.println(pokemon.getTipos().get(0));
+        }
+        else{
+            viewHolder.tvwSecondType.setVisibility(View.INVISIBLE);
+            viewHolder.tvwFirstType.setLayoutParams(layoutParams);
+        }
+        if(pokemon.getTipos().get(0).equals("grass")){
+            viewHolder.constraintLayout.setBackgroundColor(Color.parseColor("#84B067"));
+        }
+        else if(pokemon.getTipos().get(0).equals("fire")){
+            viewHolder.constraintLayout.setBackgroundColor(Color.parseColor("#FFBF00"));
+        }
+        else if(pokemon.getTipos().get(0).equals("water")){
+            viewHolder.constraintLayout.setBackgroundColor(Color.parseColor("#4682B4"));
+        }
+
 
         boolean is_captured = dbhelper.isCapturedRegistered(name, pokemon.getId());
         if(!is_captured) {

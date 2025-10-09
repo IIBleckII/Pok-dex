@@ -165,7 +165,6 @@ public class PokedexFragment extends Fragment {
         return null;
     }
 
-
     private void atualizaRV() {
         arrayPokemons = new ArrayList<PokemonEntry>();
 
