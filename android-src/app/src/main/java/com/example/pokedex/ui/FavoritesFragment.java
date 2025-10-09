@@ -45,6 +45,7 @@ public class FavoritesFragment extends Fragment {
         }
 
         viewModel= new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
+        viewModel.setRcvFavorites(rcvPokemons);
         atualizaRV();
         int total_captured=dbHelper.totalFavoritesRegistered(name);
         for(int i=0;i<total_captured;i++ ){
@@ -53,11 +54,7 @@ public class FavoritesFragment extends Fragment {
 
         return view;
     }
-    @Override
-    public void onResume() {
-        super.onResume();
-        rcvPokemons.getAdapter().notifyDataSetChanged();
-    }
+
 
     public void addPokemon(int intRow) {
         Cursor cursor=dbHelper.getPokemonFavorite(intRow,name);
@@ -84,7 +81,7 @@ public class FavoritesFragment extends Fragment {
 
             String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
             ArrayList<String> habilidades= new ArrayList<>();
-
+            String habilidade_secreta="";
 
             habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
 
@@ -92,7 +89,7 @@ public class FavoritesFragment extends Fragment {
             String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
 
             PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
-                    velocidade,habilidades,imgUrl);
+                    velocidade,habilidades,habilidade_secreta,imgUrl);
             requireActivity().runOnUiThread(() -> {
                 arrayPokemons.add(pokemon);
                 Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
@@ -107,39 +104,11 @@ public class FavoritesFragment extends Fragment {
 
     private void atualizaRV() {
         arrayPokemons = viewModel.getFavoriteList();
-        AdapterPokemons.OnPokemonActionListener onPokemonActionListener=new AdapterPokemons.OnPokemonActionListener() {
-            @Override
-            public void onCaptured(PokemonEntry pokemon) {
-                viewModel.addCaptured(pokemon);
 
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
 
-            @Override
-            public void onReleased(PokemonEntry pokemon) {
-                int index = viewModel.getCapturedList().indexOf(pokemon);
 
-                viewModel.removeCaptured(pokemon);
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-
-            @Override
-            public void onFavorited(PokemonEntry pokemon) {
-                viewModel.addFavorite(pokemon);
-
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-
-            @Override
-            public void onUnfavorited(PokemonEntry pokemon) {
-                int index= viewModel.getFavoriteList().indexOf(pokemon);
-
-                viewModel.removeFavorite(pokemon);
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-        };
-
-        rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),dbHelper,onPokemonActionListener));
+        rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),dbHelper,
+                viewModel.getListener(),requireActivity().getSupportFragmentManager()));
         RecyclerView.LayoutManager manager =
                 new LinearLayoutManager(getContext(),
                         LinearLayoutManager.VERTICAL,

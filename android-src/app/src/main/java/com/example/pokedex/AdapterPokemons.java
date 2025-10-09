@@ -4,12 +4,13 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.CompoundButton;
 import android.widget.ImageView;
 
+import androidx.fragment.app.FragmentManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.bumptech.glide.Glide;
+import com.example.pokedex.ui.PokemonDetailDialogFragment;
 
 import java.util.ArrayList;
 
@@ -25,16 +26,19 @@ public class AdapterPokemons extends
     UserDatabaseHelper dbhelper;
     ArrayList<PokemonEntry> arrayPokemons;
     OnPokemonActionListener listener;
+    FragmentManager fragmentManager;
 
 
 
     public AdapterPokemons(ArrayList<PokemonEntry> arrayPokemons,
                            Context context,UserDatabaseHelper dbhelper,
-                           OnPokemonActionListener listener) {
+                           OnPokemonActionListener listener,FragmentManager fragmentManager) {
         this.arrayPokemons = arrayPokemons;
         this.context=context;
         this.dbhelper=dbhelper;
         this.listener=listener;
+        this.fragmentManager=fragmentManager;
+
     }
 
     @Override
@@ -100,6 +104,14 @@ public class AdapterPokemons extends
                 listener.onFavorited(pokemon);
             }
             viewHolder.btnFavorite.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        });
+
+        viewHolder.itemView.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                PokemonDetailDialogFragment pokemonDetailDialogFragment=PokemonDetailDialogFragment.newInstance(pokemon.getId());
+                pokemonDetailDialogFragment.show(fragmentManager,"something");
+            }
         });
     }
 

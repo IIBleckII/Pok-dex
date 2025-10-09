@@ -48,13 +48,16 @@ public class PokedexFragment extends Fragment {
                              @Nullable Bundle savedInstanceState) {
         View view = inflater.inflate(R.layout.fragment_pokedex, container, false);
 
-        rcvPokemons = view.findViewById(R.id.rcv_pokemon);
+
         dbHelper = new UserDatabaseHelper(getContext());
 
         viewModel =new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
 
+        rcvPokemons = view.findViewById(R.id.rcv_pokemon);
+        viewModel.setRcvPokemons(rcvPokemons);
+
         atualizaRV();
-        for(int i=1;i<10;i++)
+        for(int i=1;i<50;i++)
         {
             addPokemon(i);
         }
@@ -63,11 +66,7 @@ public class PokedexFragment extends Fragment {
 
         return view;
     }
-    @Override
-    public void onResume() {
-        super.onResume();
-        rcvPokemons.getAdapter().notifyDataSetChanged();
-    }
+
 
     public void addPokemon(int intId) {
     new Thread(new Runnable() {
@@ -87,7 +86,7 @@ public class PokedexFragment extends Fragment {
 
                     tipos = new ArrayList<>();
                 }
-
+                String habilidade_secreta="";
                 int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
                 int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
                 int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
@@ -105,7 +104,7 @@ public class PokedexFragment extends Fragment {
                 String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
 
                 PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
-                        velocidade,habilidades,imgUrl);
+                        velocidade,habilidades,habilidade_secreta,imgUrl);
                 requireActivity().runOnUiThread(() -> {
                     arrayPokemons.add(pokemon);
                     Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
@@ -169,39 +168,10 @@ public class PokedexFragment extends Fragment {
 
     private void atualizaRV() {
         arrayPokemons = new ArrayList<PokemonEntry>();
-        AdapterPokemons.OnPokemonActionListener onPokemonActionListener=new AdapterPokemons.OnPokemonActionListener() {
-            @Override
-            public void onCaptured(PokemonEntry pokemon) {
-                viewModel.addCaptured(pokemon);
 
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
 
-            @Override
-            public void onReleased(PokemonEntry pokemon) {
-                int index = viewModel.getCapturedList().indexOf(pokemon);
-
-                viewModel.removeCaptured(pokemon);
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-
-            @Override
-            public void onFavorited(PokemonEntry pokemon) {
-                viewModel.addFavorite(pokemon);
-
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-
-            @Override
-            public void onUnfavorited(PokemonEntry pokemon) {
-                int index= viewModel.getFavoriteList().indexOf(pokemon);
-
-                viewModel.removeFavorite(pokemon);
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            }
-        };
-
-        rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),dbHelper,onPokemonActionListener));
+        rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),
+                dbHelper,viewModel.getListener(),requireActivity().getSupportFragmentManager()));
         RecyclerView.LayoutManager manager =
                 new LinearLayoutManager(getContext(),
                         LinearLayoutManager.VERTICAL,
@@ -245,15 +215,23 @@ public class PokedexFragment extends Fragment {
         try {
             ArrayList<String> pokemonTipos = new ArrayList();
             ArrayList<String> pokemonHabilidades = new ArrayList();
+            String pokemonHiddenAbility="";
 
             JSONArray tipos = response.getJSONArray("types");
             JSONArray stats = response.getJSONArray("stats");
             JSONArray abilities = response.getJSONArray("abilities");
+
             for (int i = 0; i < tipos.length(); i++) {
                 pokemonTipos.add((String) ((JSONObject) tipos.getJSONObject(i).get("type")).get("name"));
             }
+            Boolean is_hidden;
             for (int i = 0; i < abilities.length(); i++) {
-                pokemonHabilidades.add((String) ((JSONObject) abilities.getJSONObject(i).get("ability")).get("name"));
+                is_hidden=((Boolean) abilities.getJSONObject(i).get("is_hidden"));
+                if(is_hidden){
+                    pokemonHiddenAbility=((String) ((JSONObject) abilities.getJSONObject(i).get("ability")).get("name"));
+                }else {
+                    pokemonHabilidades.add((String) ((JSONObject) abilities.getJSONObject(i).get("ability")).get("name"));
+                }
             }
 
             dbHelper.registerPokemon( String.valueOf(response.getInt("id")),
@@ -266,6 +244,7 @@ public class PokedexFragment extends Fragment {
                     String.valueOf(stats.getJSONObject(4).getInt("base_stat")),
                     String.valueOf(stats.getJSONObject(5).getInt("base_stat")),
                     pokemonHabilidades,
+                    pokemonHiddenAbility,
                     response.getJSONObject("sprites").getString("front_default"));
             return new PokemonEntry(
                     response.getInt("id"),
@@ -278,6 +257,7 @@ public class PokedexFragment extends Fragment {
                     stats.getJSONObject(4).getInt("base_stat"),
                     stats.getJSONObject(5).getInt("base_stat"),
                     pokemonHabilidades,
+                    pokemonHiddenAbility,
                     response.getJSONObject("sprites").getString("front_default")
             );
         } catch (JSONException e) {

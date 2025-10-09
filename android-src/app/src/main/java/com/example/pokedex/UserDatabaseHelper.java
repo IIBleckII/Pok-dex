@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 public class UserDatabaseHelper extends SQLiteOpenHelper {
     private static final String db_name="Usuarios";
-    private static final int db_version = 4;
+    private static final int db_version = 5;
 
     public UserDatabaseHelper(Context context){
         super(context,db_name,null,db_version);
@@ -53,6 +53,7 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 
         String createPokemonAbilityTable="Create table Pokemon_Habilidade("+
                 "nome_habilidade text not null,"+
+                "secreta boolean not null,"+
                 "id_pokemon int not null," +
                 "PRIMARY KEY(nome_habilidade, id_pokemon),"+
                 "foreign key(nome_habilidade) references Habilidades(nome)," +
@@ -242,7 +243,8 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 //        return isRegistered;
 //    }
     public boolean registerPokemon(String id, String nome, ArrayList<String> tipos, String ps, String ataque, String ataque_especial, String defesa,
-                                   String defesa_especial, String velocidade, ArrayList<String> habilidades,String img_url) {
+                                   String defesa_especial, String velocidade,
+                                   ArrayList<String> habilidades,String hiddenAbility,String img_url) {
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues valuesPokemon = new ContentValues();
@@ -280,9 +282,23 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 
             valuesPokemonHabilidade.put("id_pokemon", id);
             valuesPokemonHabilidade.put("nome_habilidade", habilidades.get(i));
+            valuesPokemonHabilidade.put("secreta", false);
 
             if(!isAbilityRegistered(habilidades.get(i))){
                 registerAbility(habilidades.get(i));
+            }
+
+            long result2 = db.insert("Pokemon_Habilidade", null, valuesPokemonHabilidade);
+        }
+        if(hiddenAbility!=""){
+            ContentValues valuesPokemonHabilidade = new ContentValues();
+
+            valuesPokemonHabilidade.put("id_pokemon", id);
+            valuesPokemonHabilidade.put("nome_habilidade", hiddenAbility);
+            valuesPokemonHabilidade.put("secreta", true);
+
+            if(!isAbilityRegistered(hiddenAbility)){
+                registerAbility(hiddenAbility);
             }
 
             long result2 = db.insert("Pokemon_Habilidade", null, valuesPokemonHabilidade);
