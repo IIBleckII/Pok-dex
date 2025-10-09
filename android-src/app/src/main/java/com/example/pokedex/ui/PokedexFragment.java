@@ -166,7 +166,6 @@ public class PokedexFragment extends Fragment {
         return null;
     }
 
-
     private void atualizaRV() {
         arrayPokemons = new ArrayList<PokemonEntry>();
         AdapterPokemons.OnPokemonActionListener onPokemonActionListener=new AdapterPokemons.OnPokemonActionListener() {
