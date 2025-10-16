@@ -90,11 +90,11 @@ public class FavoritesFragment extends Fragment {
 
             PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
                     velocidade,habilidades,habilidade_secreta,imgUrl);
-            requireActivity().runOnUiThread(() -> {
-                arrayPokemons.add(pokemon);
-                Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            });
+
+            arrayPokemons.add(pokemon);
+            Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+            rcvPokemons.getAdapter().notifyDataSetChanged();
+
 
             cursor.close();
         }

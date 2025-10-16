@@ -15,8 +15,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class SharedViewModel extends ViewModel {
-    private final ArrayList<PokemonEntry> capturedList = new ArrayList<PokemonEntry>() {};
-    private final ArrayList<PokemonEntry> favoriteList = new ArrayList<PokemonEntry>();
+    private ArrayList<PokemonEntry> capturedList = new ArrayList<PokemonEntry>() {};
+    private  ArrayList<PokemonEntry> favoriteList = new ArrayList<PokemonEntry>();
 
     private final AdapterPokemons.OnPokemonActionListener listener=new AdapterPokemons.OnPokemonActionListener() {
         @Override

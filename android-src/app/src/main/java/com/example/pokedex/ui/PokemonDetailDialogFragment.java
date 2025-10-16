@@ -1,6 +1,7 @@
 package com.example.pokedex.ui;
 
 import android.database.Cursor;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.TextUtils;
 import android.view.LayoutInflater;
@@ -8,11 +9,14 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageButton;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.constraintlayout.widget.ConstraintLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 
@@ -25,16 +29,37 @@ import com.example.pokedex.UserDatabaseHelper;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Map;
 
 public class PokemonDetailDialogFragment extends DialogFragment {
     UserDatabaseHelper dbHelper;
     SharedViewModel viewModel;
-    private static final String ARG_NAME = "id";
+    Map<String, String> colors = Map.ofEntries(
+            Map.entry("normal", "#A8A77A"),
+            Map.entry("fire", "#EE8130"),
+            Map.entry("water", "#6390F0"),
+            Map.entry("electric", "#F7D02C"),
+            Map.entry("grass", "#7AC74C"),
+            Map.entry("ice", "#96D9D6"),
+            Map.entry("fighting", "#C22E28"),
+            Map.entry("poison", "#A33EA1"),
+            Map.entry("ground", "#E2BF65"),
+            Map.entry("flying", "#A98FF3"),
+            Map.entry("psychic", "#F95587"),
+            Map.entry("bug", "#A6B91A"),
+            Map.entry("rock", "#B6A136"),
+            Map.entry("ghost", "#735797"),
+            Map.entry("dragon", "#6F35FC"),
+            Map.entry("dark", "#705746"),
+            Map.entry("steel", "#B7B7CE"),
+            Map.entry("fairy", "#D685AD")
+    );
+    private static final String ARG_POKEMON = "pokemon";
 
-    public static PokemonDetailDialogFragment newInstance(int id) {
+    public static PokemonDetailDialogFragment newInstance(PokemonEntry pokemon) {
         PokemonDetailDialogFragment fragment = new PokemonDetailDialogFragment();
         Bundle args = new Bundle();
-        args.putInt(ARG_NAME, id);
+        args.putParcelable(ARG_POKEMON, pokemon);
         fragment.setArguments(args);
         return fragment;
     }
@@ -65,50 +90,23 @@ public class PokemonDetailDialogFragment extends DialogFragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
         dbHelper=new UserDatabaseHelper(getContext());
-        Cursor cursor=dbHelper.getPokemon(getArguments().getInt("id"));
-        if(cursor!=null && cursor.moveToFirst()){
-
-            int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
-            String nome=cursor.getString(cursor.getColumnIndexOrThrow("nome"));
-            String tiposStr = cursor.getString(cursor.getColumnIndexOrThrow("tipos"));
-            ArrayList<String> tipos= new ArrayList<>();
-
-            if (tiposStr != null && !tiposStr.isEmpty()) {
-                tipos = new ArrayList<>(Arrays.asList(tiposStr.split(",")));
-            } else {
-
-                tipos = new ArrayList<>();
-            }
-
-            int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
-            int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
-            int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
-            int ataque_especial=cursor.getInt(cursor.getColumnIndexOrThrow("ataque_especial"));
-            int defesa_especial=cursor.getInt(cursor.getColumnIndexOrThrow("defesa_especial"));
-            int velocidade=cursor.getInt(cursor.getColumnIndexOrThrow("velocidade"));
-
-            String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
-            ArrayList<String> habilidades= new ArrayList<>();
-            String habilidade_secreta="";
-
-            habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
-
-
-            String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
-
-            PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
-                    velocidade,habilidades,habilidade_secreta,imgUrl);
+        PokemonEntry pokemon = getArguments().getParcelable(ARG_POKEMON);
 
 
         if (pokemon != null) {
             viewModel=new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
             AdapterPokemons.OnPokemonActionListener listener= viewModel.getListener();
 
+
             TextView tvwId=view.findViewById(R.id.tvw_id);
             TextView tvwNome = view.findViewById(R.id.pokemon_name);
             ImageView imgPokemon = view.findViewById(R.id.img_sprite);
             ImageButton btnCaptured=view.findViewById(R.id.btn_captured);
             ImageButton btnFavorite=view.findViewById(R.id.btn_favorite);
+            TextView tvwFirstType=view.findViewById(R.id.tvw_first_type);
+            TextView tvwSecondType=view.findViewById(R.id.tvw_second_type);
+            LinearLayout linearLayout=view.findViewById(R.id.items);
+            ConstraintLayout constraintLayout=view.findViewById(R.id.constraint_layout);
 
             TextView tvwAbility1 = view.findViewById(R.id.tvwAbility1);
             TextView tvwAbility2 = view.findViewById(R.id.tvwAbility2);
@@ -171,11 +169,23 @@ public class PokemonDetailDialogFragment extends DialogFragment {
 
             Glide.with(this).load(pokemon.getImgUrl()).into(imgPokemon);
 
-
+            tvwFirstType.setText(pokemon.getTipos().get(0).toUpperCase());
+            if(pokemon.getTipos().size() > 1){
+                tvwSecondType.setText(pokemon.getTipos().get(1).toUpperCase());
+            }
+            else{
+                tvwSecondType.setVisibility(View.GONE);
+            }
             tvwAbility1.setText(pokemon.getHabilidades().get(0).substring(0, 1).toUpperCase() +
                     pokemon.getHabilidades().get(0).substring(1).toLowerCase());
-            tvwAbility2.setText(pokemon.getHabilidades().get(1).substring(0, 1).toUpperCase() +
-                    pokemon.getHabilidades().get(1).substring(1).toLowerCase());
+            if(pokemon.getHabilidades().size()>1){
+                tvwAbility2.setText(pokemon.getHabilidades().get(1).substring(0, 1).toUpperCase() +
+                        pokemon.getHabilidades().get(1).substring(1).toLowerCase());
+            }else {
+                tvwAbility2.setVisibility(View.GONE);
+            }
+            linearLayout.setBackgroundColor(Color.parseColor(colors.get(pokemon.getTipos().get(0))));
+            constraintLayout.setBackgroundColor(Color.parseColor(colors.get(pokemon.getTipos().get(0))));
 
 
             hpBar.setProgress(pokemon.getPs());
@@ -187,4 +197,4 @@ public class PokemonDetailDialogFragment extends DialogFragment {
         }
         }
     }
-}
+

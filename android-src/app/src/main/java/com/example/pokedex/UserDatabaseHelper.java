@@ -212,7 +212,7 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put("nome", nome);
 
-        long result = db.insert("Tipos", null, values);
+        long result = db.insertWithOnConflict("Tipos", null, values,SQLiteDatabase.CONFLICT_IGNORE);
         return result != -1;
     }
     public boolean isAbilityRegistered(String nome) {
@@ -230,7 +230,7 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put("nome", nome);
 
-        long result = db.insert("Habilidades", null, values);
+        long result = db.insertWithOnConflict("Habilidades", null, values,SQLiteDatabase.CONFLICT_IGNORE);
         return result != -1;
     }
 
@@ -270,7 +270,9 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
             System.out.println(tipos.get(i));
 
             if(!isTypeRegistered(tipos.get(i))){
+                System.out.println(isTypeRegistered(tipos.get(i)));
                 registerType(tipos.get(i));
+
             }
 
             long result1 = db.insert("Pokemon_Tipo", null, valuesPokemonTipo);

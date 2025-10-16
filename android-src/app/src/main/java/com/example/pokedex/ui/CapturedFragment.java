@@ -101,11 +101,11 @@ public class CapturedFragment extends Fragment {
 
             PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
                     velocidade,habilidades,habilidade_secreta,imgUrl);
-            requireActivity().runOnUiThread(() -> {
-                arrayPokemons.add(pokemon);
-                Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-                rcvPokemons.getAdapter().notifyDataSetChanged();
-            });
+
+            arrayPokemons.add(pokemon);
+            Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+            rcvPokemons.getAdapter().notifyDataSetChanged();
+
 
             cursor.close();
         }
@@ -125,37 +125,6 @@ public class CapturedFragment extends Fragment {
                         false);
         rcvPokemons.setLayoutManager(manager);
 
-            /*
-            String strSql = "SELECT * FROM disciplinas";
-
-            Cursor cursor = database.rawQuery(strSql, null);
-
-            try {
-                int intColunaID = cursor.getColumnIndex("id");
-                int intColunaNome = cursor.getColumnIndex("nome");
-                int intColunaProfessor = cursor.getColumnIndex("professor");
-                int intColunaAulas = cursor.getColumnIndex("aulas");
-
-                cursor.moveToFirst();
-                do {
-                    //Alimenta o array do RV
-                    String strNome = cursor.getString(intColunaNome);
-                    String strProfesspr = cursor.getString(intColunaProfessor);
-                    int intId = cursor.getInt(intColunaID);
-                    int intAulas = cursor.getInt(intColunaAulas);
-                    Disciplinas disciplinas = new Disciplinas(intId, strNome, strProfesspr, intAulas);
-                    arrayPokemons.add(disciplinas);
-                } while (cursor.moveToNext());
-
-            }catch (Exception e){
-                Toast.makeText(this, "Nenhum registro encontrado", Toast.LENGTH_SHORT).show();
-            }finally {
-                //Destroi a comunicação com o banco
-                cursor.close();
-                //database.close();
-            }
-
-             */
     }
 
 }

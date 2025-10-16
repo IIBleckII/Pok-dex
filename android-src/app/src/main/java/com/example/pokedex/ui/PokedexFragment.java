@@ -59,7 +59,26 @@ public class PokedexFragment extends Fragment {
         atualizaRV();
         for(int i=1;i<50;i++)
         {
-            addPokemon(i);
+            Cursor cursor=dbHelper.getPokemon(i);
+            if(cursor!=null && cursor.moveToFirst()) {
+                getPokemon(cursor);
+            }else{
+                addPokemon(i);
+                PokemonEntry pokemon =arrayPokemons.get(i);
+                dbHelper.registerPokemon(String.valueOf(pokemon.getId()),
+                        pokemon.getNome(),
+                        pokemon.getTipos(),
+                        String.valueOf(pokemon.getPs()),
+                        String.valueOf(pokemon.getAtaque()),
+                        String.valueOf(pokemon.getAtaque_especial()),
+                        String.valueOf(pokemon.getDefesa()),
+                        String.valueOf(pokemon.getDefesa_especial()),
+                        String.valueOf(pokemon.getVelocidade()),
+                        pokemon.getHabilidades(),
+                        pokemon.getHabilidade_secreta(),
+                        pokemon.getImgUrl());
+            }
+
         }
 
 
@@ -67,50 +86,48 @@ public class PokedexFragment extends Fragment {
         return view;
     }
 
+    public void getPokemon(Cursor cursor){
+
+        int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
+        String nome=cursor.getString(cursor.getColumnIndexOrThrow("nome"));
+        String tiposStr = cursor.getString(cursor.getColumnIndexOrThrow("tipos"));
+        ArrayList<String> tipos= new ArrayList<>();
+
+        if (tiposStr != null && !tiposStr.isEmpty()) {
+            tipos = new ArrayList<>(Arrays.asList(tiposStr.split(",")));
+        } else {
+
+            tipos = new ArrayList<>();
+        }
+        String habilidade_secreta="";
+        int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
+        int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
+        int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
+        int ataque_especial=cursor.getInt(cursor.getColumnIndexOrThrow("ataque_especial"));
+        int defesa_especial=cursor.getInt(cursor.getColumnIndexOrThrow("defesa_especial"));
+        int velocidade=cursor.getInt(cursor.getColumnIndexOrThrow("velocidade"));
+
+        String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
+        ArrayList<String> habilidades= new ArrayList<>();
+
+
+        habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
+
+
+        String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
+
+        PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
+                velocidade,habilidades,habilidade_secreta,imgUrl);
+
+        arrayPokemons.add(pokemon);
+        Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
+        rcvPokemons.getAdapter().notifyDataSetChanged();
+    }
 
     public void addPokemon(int intId) {
     new Thread(new Runnable() {
         @Override
         public void run() {
-            Cursor cursor=dbHelper.getPokemon(intId);
-            if(cursor!=null && cursor.moveToFirst()){
-
-                int id = cursor.getInt(cursor.getColumnIndexOrThrow("id"));
-                String nome=cursor.getString(cursor.getColumnIndexOrThrow("nome"));
-                String tiposStr = cursor.getString(cursor.getColumnIndexOrThrow("tipos"));
-                ArrayList<String> tipos= new ArrayList<>();
-
-                if (tiposStr != null && !tiposStr.isEmpty()) {
-                    tipos = new ArrayList<>(Arrays.asList(tiposStr.split(",")));
-                } else {
-
-                    tipos = new ArrayList<>();
-                }
-                String habilidade_secreta="";
-                int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
-                int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
-                int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
-                int ataque_especial=cursor.getInt(cursor.getColumnIndexOrThrow("ataque_especial"));
-                int defesa_especial=cursor.getInt(cursor.getColumnIndexOrThrow("defesa_especial"));
-                int velocidade=cursor.getInt(cursor.getColumnIndexOrThrow("velocidade"));
-
-                String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
-                ArrayList<String> habilidades= new ArrayList<>();
-
-
-                habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
-
-
-                String imgUrl=cursor.getString(cursor.getColumnIndexOrThrow("img_url"));;
-
-                PokemonEntry pokemon=new PokemonEntry(id,nome,tipos,ps,ataque,defesa,ataque_especial,defesa_especial,
-                        velocidade,habilidades,habilidade_secreta,imgUrl);
-                requireActivity().runOnUiThread(() -> {
-                    arrayPokemons.add(pokemon);
-                    Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-                    rcvPokemons.getAdapter().notifyDataSetChanged();
-                });
-            }else {
                 JSONObject jsonObject = httpRequest(intId);
                 if (jsonObject != null) {
                     PokemonEntry pokemon = getPokemonEntryFromJson(jsonObject);
@@ -120,15 +137,14 @@ public class PokedexFragment extends Fragment {
                         System.out.println("Encontroa Pokémon #" + intId);
                         Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
                         rcvPokemons.post(() -> rcvPokemons.getAdapter().notifyDataSetChanged());
-
                     });
                 } else {
                     System.out.println("Falha ao buscar Pokémon #" + intId);
                 }
             }
-            cursor.close();
 
-            }
+
+
         }).start();
     }
 
@@ -177,37 +193,7 @@ public class PokedexFragment extends Fragment {
                         false);
         rcvPokemons.setLayoutManager(manager);
 
-            /*
-            String strSql = "SELECT * FROM disciplinas";
 
-            Cursor cursor = database.rawQuery(strSql, null);
-
-            try {
-                int intColunaID = cursor.getColumnIndex("id");
-                int intColunaNome = cursor.getColumnIndex("nome");
-                int intColunaProfessor = cursor.getColumnIndex("professor");
-                int intColunaAulas = cursor.getColumnIndex("aulas");
-
-                cursor.moveToFirst();
-                do {
-                    //Alimenta o array do RV
-                    String strNome = cursor.getString(intColunaNome);
-                    String strProfesspr = cursor.getString(intColunaProfessor);
-                    int intId = cursor.getInt(intColunaID);
-                    int intAulas = cursor.getInt(intColunaAulas);
-                    Disciplinas disciplinas = new Disciplinas(intId, strNome, strProfesspr, intAulas);
-                    arrayPokemons.add(disciplinas);
-                } while (cursor.moveToNext());
-
-            }catch (Exception e){
-                Toast.makeText(this, "Nenhum registro encontrado", Toast.LENGTH_SHORT).show();
-            }finally {
-                //Destroi a comunicação com o banco
-                cursor.close();
-                //database.close();
-            }
-
-             */
     }
 
     public PokemonEntry getPokemonEntryFromJson(JSONObject response) {
@@ -233,18 +219,7 @@ public class PokedexFragment extends Fragment {
                 }
             }
 
-            dbHelper.registerPokemon( String.valueOf(response.getInt("id")),
-                    response.getString("name"),
-                    pokemonTipos,
-                    String.valueOf(stats.getJSONObject(0).getInt("base_stat")),
-                    String.valueOf(stats.getJSONObject(1).getInt("base_stat")),
-                    String.valueOf(stats.getJSONObject(3).getInt("base_stat")),
-                    String.valueOf(stats.getJSONObject(2).getInt("base_stat")),
-                    String.valueOf(stats.getJSONObject(4).getInt("base_stat")),
-                    String.valueOf(stats.getJSONObject(5).getInt("base_stat")),
-                    pokemonHabilidades,
-                    pokemonHiddenAbility,
-                    response.getJSONObject("sprites").getString("front_default"));
+
             return new PokemonEntry(
                     response.getInt("id"),
                     response.getString("name"),
