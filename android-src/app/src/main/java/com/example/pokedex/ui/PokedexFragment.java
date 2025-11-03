@@ -64,19 +64,7 @@ public class PokedexFragment extends Fragment {
                 getPokemon(cursor);
             }else{
                 addPokemon(i);
-                PokemonEntry pokemon =arrayPokemons.get(i);
-                dbHelper.registerPokemon(String.valueOf(pokemon.getId()),
-                        pokemon.getNome(),
-                        pokemon.getTipos(),
-                        String.valueOf(pokemon.getPs()),
-                        String.valueOf(pokemon.getAtaque()),
-                        String.valueOf(pokemon.getAtaque_especial()),
-                        String.valueOf(pokemon.getDefesa()),
-                        String.valueOf(pokemon.getDefesa_especial()),
-                        String.valueOf(pokemon.getVelocidade()),
-                        pokemon.getHabilidades(),
-                        pokemon.getHabilidade_secreta(),
-                        pokemon.getImgUrl());
+
             }
 
         }
@@ -218,9 +206,7 @@ public class PokedexFragment extends Fragment {
                     pokemonHabilidades.add((String) ((JSONObject) abilities.getJSONObject(i).get("ability")).get("name"));
                 }
             }
-
-
-            return new PokemonEntry(
+            PokemonEntry pokemon=new PokemonEntry(
                     response.getInt("id"),
                     response.getString("name"),
                     pokemonTipos,
@@ -232,8 +218,20 @@ public class PokedexFragment extends Fragment {
                     stats.getJSONObject(5).getInt("base_stat"),
                     pokemonHabilidades,
                     pokemonHiddenAbility,
-                    response.getJSONObject("sprites").getString("front_default")
-            );
+                    response.getJSONObject("sprites").getString("front_default"));
+            dbHelper.registerPokemon(String.valueOf(pokemon.getId()),
+                    pokemon.getNome(),
+                    pokemon.getTipos(),
+                    String.valueOf(pokemon.getPs()),
+                    String.valueOf(pokemon.getAtaque()),
+                    String.valueOf(pokemon.getAtaque_especial()),
+                    String.valueOf(pokemon.getDefesa()),
+                    String.valueOf(pokemon.getDefesa_especial()),
+                    String.valueOf(pokemon.getVelocidade()),
+                    pokemon.getHabilidades(),
+                    pokemon.getHabilidade_secreta(),
+                    pokemon.getImgUrl());
+            return pokemon;
         } catch (JSONException e) {
             throw new RuntimeException(e);
         }

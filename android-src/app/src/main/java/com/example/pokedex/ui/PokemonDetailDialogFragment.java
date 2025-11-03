@@ -54,6 +54,26 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             Map.entry("steel", "#B7B7CE"),
             Map.entry("fairy", "#D685AD")
     );
+    Map<String, String> darkenedColors = Map.ofEntries(
+            Map.entry("normal", "#7F7A56"),
+            Map.entry("fire", "#B64A1F"),
+            Map.entry("water", "#4E74B1"),
+            Map.entry("electric", "#C49F1E"),
+            Map.entry("grass", "#5C8C3E"),
+            Map.entry("ice", "#6B9992"),
+            Map.entry("fighting", "#9E2323"),
+            Map.entry("poison", "#862C7F"),
+            Map.entry("ground", "#B38B52"),
+            Map.entry("flying", "#7F76D1"),
+            Map.entry("psychic", "#D05C73"),
+            Map.entry("bug", "#8A9A14"),
+            Map.entry("rock", "#8D6F2D"),
+            Map.entry("ghost", "#5D4774"),
+            Map.entry("dragon", "#4F2BCF"),
+            Map.entry("dark", "#5A4739"),
+            Map.entry("steel", "#8F8F9F"),
+            Map.entry("fairy", "#A14E88")
+    );
     private static final String ARG_POKEMON = "pokemon";
 
     public static PokemonDetailDialogFragment newInstance(PokemonEntry pokemon) {
@@ -111,11 +131,16 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             TextView tvwAbility1 = view.findViewById(R.id.tvwAbility1);
             TextView tvwAbility2 = view.findViewById(R.id.tvwAbility2);
             ProgressBar hpBar = view.findViewById(R.id.hp_bar);
+            TextView hpText= view.findViewById(R.id.hp_text);
+            TextView hpNumber= view.findViewById(R.id.hp_number);
             ProgressBar atkBar = view.findViewById(R.id.atk_bar);
             ProgressBar defBar = view.findViewById(R.id.def_bar);
             ProgressBar spaBar = view.findViewById(R.id.spa_bar);
             ProgressBar spdBar = view.findViewById(R.id.spd_bar);
             ProgressBar velBar = view.findViewById(R.id.vel_bar);
+
+
+
 
             String name=((MainActivity) getContext()).getName();
 
@@ -184,11 +209,31 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             }else {
                 tvwAbility2.setVisibility(View.GONE);
             }
-            linearLayout.setBackgroundColor(Color.parseColor(colors.get(pokemon.getTipos().get(0))));
-            constraintLayout.setBackgroundColor(Color.parseColor(colors.get(pokemon.getTipos().get(0))));
+            int pokemonColor =Color.parseColor(colors.get(pokemon.getTipos().get(0)));
+            int pokemonDarkColor =Color.parseColor(darkenedColors.get(pokemon.getTipos().get(0)));
+            linearLayout.setBackgroundColor(pokemonColor);
+            constraintLayout.setBackgroundColor(pokemonColor);
+            int[] points = {pokemon.getPs(),
+                    pokemon.getAtaque(),pokemon.getDefesa(),
+                    pokemon.getAtaque_especial(),pokemon.getDefesa_especial(),
+                    pokemon.getVelocidade()};
+            int maxPoints = points[0];
 
+            for (int i = 1; i < points.length; i++) {
+                if (points[i] > maxPoints) {
+                    maxPoints = points[i];
+                }
+            }
+            hpBar.setMax(maxPoints);
+            atkBar.setMax(maxPoints);
+            defBar.setMax(maxPoints);
+            spaBar.setMax(maxPoints);
+            spdBar.setMax(maxPoints);
+            velBar.setMax(maxPoints);
 
+            hpBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
             hpBar.setProgress(pokemon.getPs());
+            hpNumber.setText(String.valueOf(pokemon.getPs()));
             atkBar.setProgress(pokemon.getAtaque());
             defBar.setProgress(pokemon.getDefesa());
             spaBar.setProgress(pokemon.getAtaque_especial());
