@@ -59,7 +59,6 @@ public class MainActivity extends AppCompatActivity {
         Intent intent = getIntent();
 
         name=intent.getStringExtra("nome");
-        System.out.println(name);
         Toolbar toolbar = findViewById(R.id.toolbar_pokedex);
         setSupportActionBar(toolbar);
 

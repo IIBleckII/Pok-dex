@@ -130,9 +130,15 @@ public class PokemonDetailDialogFragment extends DialogFragment {
 
             TextView tvwAbility1 = view.findViewById(R.id.tvwAbility1);
             TextView tvwAbility2 = view.findViewById(R.id.tvwAbility2);
+            TextView tvwHiddenAbility= view.findViewById(R.id.tvwHiddenAbility);
+            TextView tvwHiddenAbilityTitle= view.findViewById(R.id.tvwHiddenAbilityTitle);
             ProgressBar hpBar = view.findViewById(R.id.hp_bar);
-            TextView hpText= view.findViewById(R.id.hp_text);
             TextView hpNumber= view.findViewById(R.id.hp_number);
+            TextView atkNumber= view.findViewById(R.id.atk_number);
+            TextView defNumber= view.findViewById(R.id.def_number);
+            TextView spaNumber= view.findViewById(R.id.spa_number);
+            TextView spdNumber= view.findViewById(R.id.spd_number);
+            TextView velNumber= view.findViewById(R.id.vel_number);
             ProgressBar atkBar = view.findViewById(R.id.atk_bar);
             ProgressBar defBar = view.findViewById(R.id.def_bar);
             ProgressBar spaBar = view.findViewById(R.id.spa_bar);
@@ -209,6 +215,15 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             }else {
                 tvwAbility2.setVisibility(View.GONE);
             }
+            System.out.println(pokemon.getHabilidade_secreta());
+            if(pokemon.getHabilidade_secreta()!=""){
+                tvwHiddenAbility.setText("Habilidade Secreta: "+
+                        pokemon.getHabilidade_secreta().substring(0, 1).toUpperCase() +
+                        pokemon.getHabilidade_secreta().substring(1).toLowerCase());
+            }else {
+                tvwHiddenAbility.setVisibility(View.GONE);
+                tvwHiddenAbilityTitle.setVisibility(View.GONE);
+            }
             int pokemonColor =Color.parseColor(colors.get(pokemon.getTipos().get(0)));
             int pokemonDarkColor =Color.parseColor(darkenedColors.get(pokemon.getTipos().get(0)));
             linearLayout.setBackgroundColor(pokemonColor);
@@ -232,8 +247,19 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             velBar.setMax(maxPoints);
 
             hpBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
-            hpBar.setProgress(pokemon.getPs());
+            atkBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
+            defBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
+            spaBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
+            spdBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
+            velBar.getProgressDrawable().setColorFilter(pokemonDarkColor, android.graphics.PorterDuff.Mode.SRC_IN);
+
             hpNumber.setText(String.valueOf(pokemon.getPs()));
+            atkNumber.setText(String.valueOf(pokemon.getAtaque()));
+            defNumber.setText(String.valueOf(pokemon.getDefesa()));
+            spaNumber.setText(String.valueOf(pokemon.getAtaque_especial()));
+            spdNumber.setText(String.valueOf(pokemon.getDefesa_especial()));
+            velNumber.setText(String.valueOf(pokemon.getVelocidade()));
+            hpBar.setProgress(pokemon.getPs());
             atkBar.setProgress(pokemon.getAtaque());
             defBar.setProgress(pokemon.getDefesa());
             spaBar.setProgress(pokemon.getAtaque_especial());

@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 public class UserDatabaseHelper extends SQLiteOpenHelper {
     private static final String db_name="Usuarios";
-    private static final int db_version = 5;
+    private static final int db_version = 6;
 
     public UserDatabaseHelper(Context context){
         super(context,db_name,null,db_version);
@@ -260,23 +260,22 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
 
         long result = db.insert("Pokemons", null, valuesPokemon);
 
-        System.out.println(tipos.size());
         for(int i=0; i<tipos.size();i++){
             ContentValues valuesPokemonTipo = new ContentValues();
 
             valuesPokemonTipo.put("id_pokemon", id);
             valuesPokemonTipo.put("nome_tipo", tipos.get(i));
 
-            System.out.println(tipos.get(i));
+
 
             if(!isTypeRegistered(tipos.get(i))){
-                System.out.println(isTypeRegistered(tipos.get(i)));
+
                 registerType(tipos.get(i));
 
             }
 
             long result1 = db.insert("Pokemon_Tipo", null, valuesPokemonTipo);
-            System.out.println(result1);
+
         }
 
         for(int i=0; i<habilidades.size();i++){
@@ -311,18 +310,28 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
     public Cursor getPokemon(int id) {
         SQLiteDatabase db = this.getReadableDatabase();
 
-        String query = "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
-                "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
-                "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
-                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
-                "FROM Pokemons P " +
-                "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +
-                "LEFT JOIN Tipos T ON PT.nome_tipo = T.nome " +
-                "LEFT JOIN Pokemon_Habilidade PH ON P.id = PH.id_pokemon " +
-                "LEFT JOIN Habilidades H ON PH.nome_habilidade = H.nome " +
-                "WHERE P.id = ? " +
-                "GROUP BY P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
-                "P.defesa, P.defesa_especial, P.velocidade, P.img_url";
+        String query = "SELECT \n" +
+                "    P.id, \n" +
+                "    P.nome, \n" +
+                "    P.ps, \n" +
+                "    P.ataque, \n" +
+                "    P.ataque_especial,\n" +
+                "    P.defesa, \n" +
+                "    P.defesa_especial, \n" +
+                "    P.velocidade, \n" +
+                "    P.img_url,\n" +
+                "    GROUP_CONCAT(DISTINCT T.nome) AS tipos,\n" +
+                "    GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = false THEN H.nome END) AS habilidades,\n" +
+                "    GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = true THEN H.nome END) AS habilidade_secreta\n" +
+                "FROM Pokemons P\n" +
+                "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon\n" +
+                "LEFT JOIN Tipos T ON PT.nome_tipo = T.nome\n" +
+                "LEFT JOIN Pokemon_Habilidade PH ON P.id = PH.id_pokemon\n" +
+                "LEFT JOIN Habilidades H ON PH.nome_habilidade = H.nome\n" +
+                "WHERE P.id = ?\n" +
+                "GROUP BY \n" +
+                "    P.id, P.nome, P.ps, P.ataque, P.ataque_especial,\n" +
+                "    P.defesa, P.defesa_especial, P.velocidade, P.img_url;\n";
         Cursor cursor = db.rawQuery(query,new String[]{String.valueOf(id)});
 
         return cursor;

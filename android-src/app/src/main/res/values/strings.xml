@@ -1,3 +1,11 @@
 <resources>
     <string name="app_name">Pokedex</string>
+    <string name="hp">Vida</string>
+    <string name="atk">Ataque</string>
+    <string name="def">Defesa</string>
+    <string name="spa">Ataque Especial</string>
+    <string name="spd">Defesa Especial</string>
+    <string name="vel">Velocidade</string>
+    <string name="hidden_ability">Habilidade Secreta</string>
+    <string name="abilities">Habilidades</string>
 </resources>

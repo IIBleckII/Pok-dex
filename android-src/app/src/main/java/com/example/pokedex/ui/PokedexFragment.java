@@ -64,12 +64,9 @@ public class PokedexFragment extends Fragment {
                 getPokemon(cursor);
             }else{
                 addPokemon(i);
-
             }
-
+            cursor.close();
         }
-
-
 
         return view;
     }
@@ -87,7 +84,7 @@ public class PokedexFragment extends Fragment {
 
             tipos = new ArrayList<>();
         }
-        String habilidade_secreta="";
+        String habilidade_secreta=cursor.getString(cursor.getColumnIndexOrThrow("habilidade_secreta"));;
         int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
         int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
         int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
@@ -97,7 +94,6 @@ public class PokedexFragment extends Fragment {
 
         String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
         ArrayList<String> habilidades= new ArrayList<>();
-
 
         habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
 
