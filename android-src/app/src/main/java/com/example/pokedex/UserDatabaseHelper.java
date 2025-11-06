@@ -343,7 +343,8 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         String query= "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
                 "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
                 "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
-                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
+                "GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = false THEN H.nome END) AS habilidades,\n" +
+                "GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = true THEN H.nome END) AS habilidade_secreta\n" +
                 "FROM Pokemons P " +
                 "INNER JOIN Favoritos F ON P.id = F.id_pokemon " +
                 "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +
@@ -364,7 +365,8 @@ public class UserDatabaseHelper extends SQLiteOpenHelper {
         String query= "SELECT P.id, P.nome, P.ps, P.ataque, P.ataque_especial, " +
                 "P.defesa, P.defesa_especial, P.velocidade, P.img_url, " +
                 "GROUP_CONCAT(DISTINCT T.nome) AS tipos, " +
-                "GROUP_CONCAT(DISTINCT H.nome) AS habilidades " +
+                "GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = false THEN H.nome END) AS habilidades,\n" +
+                "GROUP_CONCAT(DISTINCT CASE WHEN PH.secreta = true THEN H.nome END) AS habilidade_secreta\n" +
                 "FROM Pokemons P " +
                 "INNER JOIN Capturados C ON P.id = C.id_pokemon " +
                 "LEFT JOIN Pokemon_Tipo PT ON P.id = PT.id_pokemon " +

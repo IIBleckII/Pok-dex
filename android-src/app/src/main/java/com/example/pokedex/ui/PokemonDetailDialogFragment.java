@@ -131,7 +131,6 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             TextView tvwAbility1 = view.findViewById(R.id.tvwAbility1);
             TextView tvwAbility2 = view.findViewById(R.id.tvwAbility2);
             TextView tvwHiddenAbility= view.findViewById(R.id.tvwHiddenAbility);
-            TextView tvwHiddenAbilityTitle= view.findViewById(R.id.tvwHiddenAbilityTitle);
             ProgressBar hpBar = view.findViewById(R.id.hp_bar);
             TextView hpNumber= view.findViewById(R.id.hp_number);
             TextView atkNumber= view.findViewById(R.id.atk_number);
@@ -216,13 +215,12 @@ public class PokemonDetailDialogFragment extends DialogFragment {
                 tvwAbility2.setVisibility(View.GONE);
             }
             System.out.println(pokemon.getHabilidade_secreta());
-            if(pokemon.getHabilidade_secreta()!=""){
-                tvwHiddenAbility.setText("Habilidade Secreta: "+
+            if(pokemon.getHabilidade_secreta()!=null && pokemon.getHabilidade_secreta()!=""){
+                tvwHiddenAbility.append(" | "+
                         pokemon.getHabilidade_secreta().substring(0, 1).toUpperCase() +
                         pokemon.getHabilidade_secreta().substring(1).toLowerCase());
             }else {
                 tvwHiddenAbility.setVisibility(View.GONE);
-                tvwHiddenAbilityTitle.setVisibility(View.GONE);
             }
             int pokemonColor =Color.parseColor(colors.get(pokemon.getTipos().get(0)));
             int pokemonDarkColor =Color.parseColor(darkenedColors.get(pokemon.getTipos().get(0)));

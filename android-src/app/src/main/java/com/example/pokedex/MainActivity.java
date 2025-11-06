@@ -40,8 +40,6 @@ import java.util.Collections;
 
 public class MainActivity extends AppCompatActivity {
 
-    ArrayList<PokemonEntry> arrayPokemons;
-    RecyclerView rcvPokemons;
     private String name;
     UserDatabaseHelper dbHelper;
 

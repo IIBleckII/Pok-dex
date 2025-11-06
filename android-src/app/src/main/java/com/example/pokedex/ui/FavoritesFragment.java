@@ -47,10 +47,7 @@ public class FavoritesFragment extends Fragment {
         viewModel= new ViewModelProvider(requireActivity()).get(SharedViewModel.class);
         viewModel.setRcvFavorites(rcvPokemons);
         atualizaRV();
-        int total_captured=dbHelper.totalFavoritesRegistered(name);
-        for(int i=0;i<total_captured;i++ ){
-            addPokemon(i);
-        }
+
 
         return view;
     }
@@ -71,7 +68,7 @@ public class FavoritesFragment extends Fragment {
 
                 tipos = new ArrayList<>();
             }
-
+            String habilidade_secreta=cursor.getString(cursor.getColumnIndexOrThrow("habilidade_secreta"));;
             int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
             int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
             int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
@@ -81,7 +78,6 @@ public class FavoritesFragment extends Fragment {
 
             String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
             ArrayList<String> habilidades= new ArrayList<>();
-            String habilidade_secreta="";
 
             habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
 
@@ -104,8 +100,11 @@ public class FavoritesFragment extends Fragment {
 
     private void atualizaRV() {
         arrayPokemons = viewModel.getFavoriteList();
-
-
+        arrayPokemons.clear();
+        int total_captured=dbHelper.totalFavoritesRegistered(name);
+        for(int i=0;i<total_captured;i++ ){
+            addPokemon(i);
+        }
 
         rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),dbHelper,
                 viewModel.getListener(),requireActivity().getSupportFragmentManager()));

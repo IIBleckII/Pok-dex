@@ -6,6 +6,6 @@
     <string name="spa">Ataque Especial</string>
     <string name="spd">Defesa Especial</string>
     <string name="vel">Velocidade</string>
-    <string name="hidden_ability">Habilidade Secreta</string>
+    <string name="hidden_ability">Secreta</string>
     <string name="abilities">Habilidades</string>
 </resources>

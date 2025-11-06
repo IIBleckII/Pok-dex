@@ -57,10 +57,7 @@ public class CapturedFragment extends Fragment {
         viewModel.setRcvCaptured(rcvPokemons);
 
         atualizaRV();
-        int total_captured=dbHelper.totalCapturedRegistered(name);
-        for(int i=0;i<total_captured;i++ ){
-            addPokemon(i);
-        }
+
 
         return view;
     }
@@ -82,7 +79,7 @@ public class CapturedFragment extends Fragment {
 
                 tipos = new ArrayList<>();
             }
-
+            String habilidade_secreta=cursor.getString(cursor.getColumnIndexOrThrow("habilidade_secreta"));;
             int ps=cursor.getInt(cursor.getColumnIndexOrThrow("ps"));
             int ataque=cursor.getInt(cursor.getColumnIndexOrThrow("ataque"));
             int defesa=cursor.getInt(cursor.getColumnIndexOrThrow("defesa"));
@@ -93,7 +90,6 @@ public class CapturedFragment extends Fragment {
             String habilidadesStr = cursor.getString(cursor.getColumnIndexOrThrow("habilidades"));
             ArrayList<String> habilidades= new ArrayList<>();
 
-            String habilidade_secreta="";
             habilidades = new ArrayList<>(Arrays.asList(habilidadesStr.split(",")));
 
 
@@ -115,8 +111,11 @@ public class CapturedFragment extends Fragment {
 
     private void atualizaRV() {
         arrayPokemons = viewModel.getCapturedList();
-
-
+        arrayPokemons.clear();
+        int total_captured=dbHelper.totalCapturedRegistered(name);
+        for(int i=0;i<total_captured;i++ ){
+            addPokemon(i);
+        }
         rcvPokemons.setAdapter(new AdapterPokemons(arrayPokemons,getContext(),
                 dbHelper, viewModel.getListener(),requireActivity().getSupportFragmentManager()));
         RecyclerView.LayoutManager manager =
