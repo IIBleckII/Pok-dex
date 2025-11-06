@@ -38,6 +38,7 @@ public class FavoritesFragment extends Fragment {
         View view = inflater.inflate(R.layout.fragment_favorites, container, false);
 
         rcvPokemons = view.findViewById(R.id.rcv_favorite);
+        System.out.println(rcvPokemons);
         dbHelper = new UserDatabaseHelper(getContext());
         MainActivity activity=(MainActivity) getActivity();
         if(activity!=null){
@@ -89,7 +90,7 @@ public class FavoritesFragment extends Fragment {
 
             arrayPokemons.add(pokemon);
             Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-            rcvPokemons.getAdapter().notifyDataSetChanged();
+//            rcvPokemons.getAdapter().notifyDataSetChanged();
 
 
             cursor.close();

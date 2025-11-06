@@ -214,7 +214,6 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             }else {
                 tvwAbility2.setVisibility(View.GONE);
             }
-            System.out.println(pokemon.getHabilidade_secreta());
             if(pokemon.getHabilidade_secreta()!=null && pokemon.getHabilidade_secreta()!=""){
                 tvwHiddenAbility.append(" | "+
                         pokemon.getHabilidade_secreta().substring(0, 1).toUpperCase() +

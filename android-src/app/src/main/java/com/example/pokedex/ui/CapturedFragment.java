@@ -100,7 +100,7 @@ public class CapturedFragment extends Fragment {
 
             arrayPokemons.add(pokemon);
             Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-            rcvPokemons.getAdapter().notifyDataSetChanged();
+//            rcvPokemons.getAdapter().notifyDataSetChanged();
 
 
             cursor.close();
