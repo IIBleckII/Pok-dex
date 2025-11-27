@@ -10,7 +10,7 @@ import java.util.ArrayList;
 
 public class UserDatabaseHelper extends SQLiteOpenHelper {
     private static final String db_name="Usuarios";
-    private static final int db_version = 6;
+    private static final int db_version = 9;
 
     public UserDatabaseHelper(Context context){
         super(context,db_name,null,db_version);

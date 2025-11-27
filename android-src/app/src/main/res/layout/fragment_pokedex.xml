@@ -4,6 +4,45 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent">
 
+    <LinearLayout
+        android:id="@+id/filterBar"
+        android:layout_width="412dp"
+        android:layout_height="34dp"
+        android:gravity="center"
+        android:orientation="horizontal"
+        android:padding="8dp"
+        android:weightSum="3"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintHorizontal_bias="1.0"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_bias="0.0">
+
+        <android.widget.Button
+            android:id="@+id/btnGen"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_marginStart="6dp"
+            android:layout_marginEnd="6dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_filter_btn"
+            android:text="Todas" />
+
+        <android.widget.Button
+            android:id="@+id/btnTypes"
+            android:layout_width="0dp"
+            android:layout_height="45dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_filter_btn"
+            android:text="Todos" />
+
+    </LinearLayout>
+
+    <include
+        android:id="@+id/loadingView"
+        layout="@layout/loading_overlay" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/rcv_pokemon"
         android:layout_width="0dp"
@@ -11,6 +50,6 @@
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+        app:layout_constraintTop_toBottomOf="@+id/filterBar" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

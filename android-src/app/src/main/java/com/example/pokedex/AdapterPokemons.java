@@ -18,7 +18,9 @@ import com.bumptech.glide.Glide;
 import com.example.pokedex.ui.PokemonDetailDialogFragment;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Dictionary;
+import java.util.List;
 import java.util.Map;
 
 public class AdapterPokemons extends
@@ -32,6 +34,7 @@ public class AdapterPokemons extends
     Context context;
     UserDatabaseHelper dbhelper;
     ArrayList<PokemonEntry> arrayPokemons;
+    ArrayList<PokemonEntry> allPokemons;
     OnPokemonActionListener listener;
     FragmentManager fragmentManager;
     Map<String, String> colors = Map.ofEntries(
@@ -78,6 +81,20 @@ public class AdapterPokemons extends
         ViewHolderPokemonEntry viewHolderPokemonEntry =
                 new ViewHolderPokemonEntry(view);
         return viewHolderPokemonEntry;
+    }
+
+    public void setAllPokemons(ArrayList<PokemonEntry> allPokemons) {
+        this.allPokemons = new ArrayList<>(allPokemons);
+    }
+
+    public void UpdateList(List<PokemonEntry> newArray) {
+        arrayPokemons.clear();
+        arrayPokemons.addAll(newArray);
+        notifyDataSetChanged();
+    }
+
+    public ArrayList<PokemonEntry> getAllPokemons() {
+        return allPokemons;
     }
 
     @Override

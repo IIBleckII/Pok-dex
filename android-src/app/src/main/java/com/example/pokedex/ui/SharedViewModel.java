@@ -17,7 +17,6 @@ import java.util.List;
 public class SharedViewModel extends ViewModel {
     private ArrayList<PokemonEntry> capturedList = new ArrayList<PokemonEntry>() {};
     private  ArrayList<PokemonEntry> favoriteList = new ArrayList<PokemonEntry>();
-
     private final AdapterPokemons.OnPokemonActionListener listener=new AdapterPokemons.OnPokemonActionListener() {
         @Override
         public void onCaptured(PokemonEntry pokemon) {
@@ -119,4 +118,6 @@ public class SharedViewModel extends ViewModel {
     public void setRcvFavorites(RecyclerView rcvFavorites) {
         this.rcvFavorites = rcvFavorites;
     }
+
+
 }

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
 import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.Switch;
@@ -17,30 +18,26 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.bumptech.glide.Glide;
+import com.example.pokedex.ui.FilterBottomSheet;
+import com.example.pokedex.ui.SharedViewModel;
 import com.google.android.material.tabs.TabLayout;
 import com.google.android.material.tabs.TabLayoutMediator;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
-
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.List;
+
 
 public class MainActivity extends AppCompatActivity {
 
     private String name;
+
+
     UserDatabaseHelper dbHelper;
 
     @Override
@@ -55,6 +52,7 @@ public class MainActivity extends AppCompatActivity {
         });
         dbHelper = new UserDatabaseHelper(this);
         Intent intent = getIntent();
+
 
         name=intent.getStringExtra("nome");
         Toolbar toolbar = findViewById(R.id.toolbar_pokedex);
@@ -82,9 +80,17 @@ public class MainActivity extends AppCompatActivity {
                             break;
                     }
                 }).attach();
-
+        viewPager.setUserInputEnabled(false);
+        tabLayout.setEnabled(false);
+        for (int i = 0; i < tabLayout.getTabCount(); i++) {
+            View tab = ((ViewGroup) tabLayout.getChildAt(0)).getChildAt(i);
+            tab.setClickable(false);
+        }
 
     }
+
+
+
     public String getName(){
         return  name;
     }
