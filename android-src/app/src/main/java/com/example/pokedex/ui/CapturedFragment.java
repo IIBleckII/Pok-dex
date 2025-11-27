@@ -64,6 +64,7 @@ public class CapturedFragment extends Fragment {
 
 
 
+
     public void addPokemon(int intRow) {
         Cursor cursor=dbHelper.getPokemonCaptured(intRow,name);
         if(cursor!=null){

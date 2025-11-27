@@ -154,7 +154,8 @@ public class AdapterPokemons extends
         }
         viewHolder.btnFavorite.setScaleType(ImageView.ScaleType.FIT_CENTER);
         viewHolder.btnFavorite.setOnClickListener(v -> {
-            boolean favorite=dbhelper.isFavoriteRegistered(name, pokemon.getId());;
+            boolean favorite=dbhelper.isFavoriteRegistered(name, pokemon.getId());
+            System.out.println(favorite);
             if (favorite) {
                 dbhelper.deleteFavorite(name, pokemon.getId());
                 viewHolder.btnFavorite.setImageResource(R.drawable.not_favorite_icon);
@@ -172,7 +173,7 @@ public class AdapterPokemons extends
             @Override
             public void onClick(View v) {
                 PokemonDetailDialogFragment pokemonDetailDialogFragment=PokemonDetailDialogFragment.newInstance(pokemon);
-                pokemonDetailDialogFragment.show(fragmentManager,"something");
+                pokemonDetailDialogFragment.show(fragmentManager,"Details");
             }
         });
     }

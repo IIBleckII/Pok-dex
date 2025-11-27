@@ -53,7 +53,6 @@ public class FavoritesFragment extends Fragment {
         return view;
     }
 
-
     public void addPokemon(int intRow) {
         Cursor cursor=dbHelper.getPokemonFavorite(intRow,name);
         if(cursor!=null){
@@ -90,7 +89,7 @@ public class FavoritesFragment extends Fragment {
 
             arrayPokemons.add(pokemon);
             Collections.sort(arrayPokemons, (p1, p2) -> Integer.compare(p1.getId(), p2.getId()));
-//            rcvPokemons.getAdapter().notifyDataSetChanged();
+
 
 
             cursor.close();

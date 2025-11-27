@@ -102,9 +102,6 @@ public class PokemonEntry implements Parcelable {
         return habilidade_secreta;
     }
 
-    public void setHabilidade_secreta(String habilidade_secreta) {
-        this.habilidade_secreta = habilidade_secreta;
-    }
 
     @Override
     public int describeContents() {
@@ -139,4 +136,11 @@ public class PokemonEntry implements Parcelable {
             return new PokemonEntry[size];
         }
     };
+    @Override
+    public boolean equals(Object o) {
+        if (this == o) return true;
+        if (o == null || getClass() != o.getClass()) return false;
+        PokemonEntry that = (PokemonEntry) o;
+        return id == that.id;
+    }
 }

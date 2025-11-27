@@ -15,8 +15,8 @@ import java.util.Collections;
 import java.util.List;
 
 public class SharedViewModel extends ViewModel {
-    private ArrayList<PokemonEntry> capturedList = new ArrayList<PokemonEntry>() {};
-    private  ArrayList<PokemonEntry> favoriteList = new ArrayList<PokemonEntry>();
+    public ArrayList<PokemonEntry> capturedList = new ArrayList<PokemonEntry>() {};
+    public   ArrayList<PokemonEntry> favoriteList = new ArrayList<PokemonEntry>();
     private final AdapterPokemons.OnPokemonActionListener listener=new AdapterPokemons.OnPokemonActionListener() {
         @Override
         public void onCaptured(PokemonEntry pokemon) {
@@ -31,18 +31,17 @@ public class SharedViewModel extends ViewModel {
 
         @Override
         public void onReleased(PokemonEntry pokemon) {
-            int index = getCapturedList().indexOf(pokemon);
 
             removeCaptured(pokemon);
             getRcvPokemons().getAdapter().notifyDataSetChanged();
-            if (getRcvCaptured()!=null){getRcvCaptured().getAdapter().notifyItemRemoved(index);}
+            if (getRcvCaptured()!=null){getRcvCaptured().getAdapter().notifyDataSetChanged();}
             if (getRcvFavorites()!=null){getRcvFavorites().getAdapter().notifyDataSetChanged();}
         }
 
         @Override
         public void onFavorited(PokemonEntry pokemon) {
-            addFavorite(pokemon);
 
+            addFavorite(pokemon);
             getRcvPokemons().getAdapter().notifyDataSetChanged();
             if (getRcvCaptured()!=null){getRcvCaptured().getAdapter().notifyDataSetChanged();}
             if (getRcvFavorites()!=null){getRcvFavorites().getAdapter().notifyDataSetChanged();}
@@ -50,12 +49,10 @@ public class SharedViewModel extends ViewModel {
 
         @Override
         public void onUnfavorited(PokemonEntry pokemon) {
-            int index= getFavoriteList().indexOf(pokemon);
-
             removeFavorite(pokemon);
             getRcvPokemons().getAdapter().notifyDataSetChanged();
             if (getRcvCaptured()!=null){getRcvCaptured().getAdapter().notifyDataSetChanged();}
-            if (getRcvFavorites()!=null){getRcvFavorites().getAdapter().notifyItemRemoved(index);}
+            if (getRcvFavorites()!=null){getRcvFavorites().getAdapter().notifyDataSetChanged();}
         }
     };
 
