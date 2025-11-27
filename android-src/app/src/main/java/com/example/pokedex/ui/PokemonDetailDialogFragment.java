@@ -202,6 +202,7 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             tvwFirstType.setText(pokemon.getTipos().get(0).toUpperCase());
             if(pokemon.getTipos().size() > 1){
                 tvwSecondType.setText(pokemon.getTipos().get(1).toUpperCase());
+
             }
             else{
                 tvwSecondType.setVisibility(View.GONE);
@@ -225,6 +226,7 @@ public class PokemonDetailDialogFragment extends DialogFragment {
             int pokemonDarkColor =Color.parseColor(darkenedColors.get(pokemon.getTipos().get(0)));
             linearLayout.setBackgroundColor(pokemonColor);
             constraintLayout.setBackgroundColor(pokemonColor);
+
             int[] points = {pokemon.getPs(),
                     pokemon.getAtaque(),pokemon.getDefesa(),
                     pokemon.getAtaque_especial(),pokemon.getDefesa_especial(),

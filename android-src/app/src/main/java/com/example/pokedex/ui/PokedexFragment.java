@@ -1,5 +1,6 @@
 package com.example.pokedex.ui;
 
+import android.animation.ObjectAnimator;
 import android.database.Cursor;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -7,10 +8,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
+import android.view.animation.LinearInterpolator;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
+
 import androidx.appcompat.widget.Toolbar;
 
 
@@ -89,6 +93,7 @@ public class PokedexFragment extends Fragment {
     private String selectedGen = "Todas";
     private String selectedType = "Todos";
     Button btnGen;
+    TextView loadPercent;
 
     UserDatabaseHelper dbHelper;
     @Nullable
@@ -109,10 +114,14 @@ public class PokedexFragment extends Fragment {
         viewModel.setRcvPokemons(rcvPokemons);
 
         loadingOverlay = view.findViewById(R.id.loadingView);
+        loadPercent = view.findViewById(R.id.tvw_percent);
         loadingPokeball = view.findViewById(R.id.loadingPokeball);
+        ObjectAnimator rotation = ObjectAnimator.ofFloat(loadingPokeball, "rotation", 0f, 360f);
+        rotation.setDuration(1500);
+        rotation.setRepeatCount(ObjectAnimator.INFINITE);
+        rotation.setInterpolator(new LinearInterpolator());
 
-        Animation rotateAnimation = AnimationUtils.loadAnimation(getContext(), R.anim.rotate);
-        loadingPokeball.startAnimation(rotateAnimation);
+        rotation.start();
          viewPager= requireActivity().findViewById(R.id.viewPager);
          tabLayout= requireActivity().findViewById(R.id.tabLayout);
 
@@ -344,7 +353,9 @@ public class PokedexFragment extends Fragment {
             });
             return;
         }
-
+        requireActivity().runOnUiThread(() -> {
+            loadPercent.setText(String.valueOf(Math.round(index * 100.0) / batches.size()) + "%");
+        });
         ArrayList<Integer> currentBatch = batches.get(index);
 
         downloadBatch(currentBatch, () -> {

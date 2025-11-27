@@ -116,6 +116,7 @@ public class AdapterPokemons extends
         if(pokemon.getTipos().size() > 1){
             viewHolder.tvwSecondType.setText(pokemon.getTipos().get(1).toUpperCase());
             viewHolder.tvwSecondType.setVisibility(View.VISIBLE);
+
         }
         else{
             viewHolder.tvwSecondType.setVisibility(View.GONE);
